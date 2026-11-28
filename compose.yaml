@@ -1,0 +1,20 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: explorepuno-db
+    environment:
+      POSTGRES_DB: explorepuno
+      POSTGRES_USER: explorepuno
+      POSTGRES_PASSWORD: local_demo_only
+    ports:
+      - "5432:5432"
+    volumes:
+      - explorepuno_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U explorepuno -d explorepuno"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  explorepuno_pgdata:
