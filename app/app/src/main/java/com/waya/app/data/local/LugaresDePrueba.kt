@@ -1,6 +1,6 @@
-package com.waya.app.data
+package com.waya.app.data.local
 
-import com.waya.app.model.Lugar
+import com.waya.app.data.model.Lugar
 
 // DATOS DE PRUEBA: descripciones, coordenadas y calificaciones aproximadas,
 // sin verificar. Más adelante estos datos vendrán del backend.

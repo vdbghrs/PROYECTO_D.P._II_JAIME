@@ -1,4 +1,4 @@
-package com.waya.app.model
+package com.waya.app.data.model
 
 // Un lugar turístico de Puno (atractivo o negocio).
 // "data class" = clase que solo guarda datos.
