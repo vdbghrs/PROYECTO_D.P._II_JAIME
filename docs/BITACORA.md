@@ -21,6 +21,7 @@ Lo más reciente va al final de cada sesión.
 | 03:18 | Se instaló la app en el emulador (Pixel 8) desde la terminal y se comprobó que muestra la bienvenida nueva. Sin cambios de código. | — | — |
 | 03:22 | **Paso 3 (RF-02, CA-01):** pantalla **Lugares de Puno** con una `LazyColumn` de tarjetas (nombre, categoría · distrito, ★ calificación). Tiene su propio `LugaresViewModel` con estados Cargando / Vacío / Éxito / Error (RF-15). La bienvenida tiene un botón **"Explorar lugares"** que abre la lista, y el botón atrás del celular vuelve a la bienvenida. El cambio de pantalla es temporal; en el Paso 5 se usará Navigation Compose. | `ui/lugares/LugaresScreen.kt` (nuevo), `ui/lugares/LugaresViewModel.kt` (nuevo), `ui/bienvenida/BienvenidaScreen.kt`, `MainActivity.kt` | `6cfef1f` |
 | 03:23 | **Probado en el emulador:** la bienvenida muestra el botón, la lista aparece con los 5 lugares y el botón atrás vuelve a la bienvenida. | — | — |
+| 03:39 | **Investigación de la problemática** de Puno (estadísticas, problemas del destino, uso del celular por los turistas y apps existentes), con fuentes citadas, y alcance de Waya: qué SÍ y qué NO haremos. Guardada **fuera del repositorio**, en `C:\Users\USUARIO\Documents\Waya investigacion\reports\Problemática turística de Puno.pdf`. Sin cambios de código. | — (fuera del repo) | — |
 
 **Prácticas pendientes:**
 1. Cambiar la frase de bienvenida por una propia y ejecutar con ▶️ Run.
