@@ -2,6 +2,8 @@ package com.waya.app.ui.bienvenida
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -12,6 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.waya.app.ui.theme.WayaTheme
@@ -19,6 +22,7 @@ import com.waya.app.ui.theme.WayaTheme
 // Pantalla conectada al ViewModel: lee el estado y se lo pasa al contenido.
 @Composable
 fun BienvenidaScreen(
+    onExplorar: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: BienvenidaViewModel = viewModel()
 ) {
@@ -26,6 +30,7 @@ fun BienvenidaScreen(
     BienvenidaContenido(
         estado = estado,
         onReintentar = viewModel::cargarLugares,
+        onExplorar = onExplorar,
         modifier = modifier
     )
 }
@@ -35,6 +40,7 @@ fun BienvenidaScreen(
 fun BienvenidaContenido(
     estado: BienvenidaUiState,
     onReintentar: () -> Unit,
+    onExplorar: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -54,10 +60,14 @@ fun BienvenidaContenido(
         when (estado) {
             is BienvenidaUiState.Cargando -> CircularProgressIndicator()
             is BienvenidaUiState.Vacio -> Text("Aún no hay lugares registrados")
-            is BienvenidaUiState.Exito -> Text(
-                text = "${estado.cantidadLugares} lugares para descubrir",
-                style = MaterialTheme.typography.bodyMedium
-            )
+            is BienvenidaUiState.Exito -> {
+                Text(
+                    text = "${estado.cantidadLugares} lugares para descubrir",
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Spacer(Modifier.height(24.dp))
+                Button(onClick = onExplorar) { Text("Explorar lugares") }
+            }
             is BienvenidaUiState.Error -> {
                 Text(estado.mensaje)
                 Button(onClick = onReintentar) { Text("Reintentar") }
@@ -70,7 +80,7 @@ fun BienvenidaContenido(
 @Composable
 fun BienvenidaExitoPreview() {
     WayaTheme {
-        BienvenidaContenido(estado = BienvenidaUiState.Exito(5), onReintentar = {})
+        BienvenidaContenido(estado = BienvenidaUiState.Exito(5), onReintentar = {}, onExplorar = {})
     }
 }
 
@@ -80,7 +90,8 @@ fun BienvenidaErrorPreview() {
     WayaTheme {
         BienvenidaContenido(
             estado = BienvenidaUiState.Error("No se pudieron cargar los lugares"),
-            onReintentar = {}
+            onReintentar = {},
+            onExplorar = {}
         )
     }
 }

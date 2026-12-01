@@ -18,10 +18,14 @@ Lo más reciente va al final de cada sesión.
 | 03:11 | **Paso 2:** se creó la clase `Lugar` (data class con nombre, descripción, categoría, distrito, coordenadas y calificación) y una lista de 5 lugares de prueba de Puno. La bienvenida ahora muestra "5 lugares para descubrir". | `model/Lugar.kt` (nuevo), `data/LugaresDePrueba.kt` (nuevo), `MainActivity.kt` | `2be089d` |
 | 03:13 | **Arquitectura MVVM (PDF §9):** el código se ordenó en capas. `Lugar` y los datos de prueba pasaron a `data/`. Se creó `LugarRepository` (interface + versión de prueba), `BienvenidaViewModel` con estados **Cargando / Vacío / Éxito / Error** (RF-15) y `BienvenidaScreen`. `MainActivity` solo abre la pantalla. Se añadieron las librerías `lifecycle-viewmodel-compose` y `lifecycle-runtime-compose`. | `data/model/Lugar.kt`, `data/local/LugaresDePrueba.kt`, `data/repository/LugarRepository.kt` (nuevo), `ui/bienvenida/BienvenidaScreen.kt` (nuevo), `ui/bienvenida/BienvenidaViewModel.kt` (nuevo), `MainActivity.kt`, `gradle/libs.versions.toml`, `app/build.gradle.kts` | `f7d7a8c` |
 | 03:15 | Se creó `docs/ARQUITECTURA.md`, que explica las capas y relaciona cada tecnología del PDF con su estado. Desde ahora cada cambio se revisa contra el PDF. | `docs/ARQUITECTURA.md` (nuevo) | `f7d7a8c` |
+| 03:18 | Se instaló la app en el emulador (Pixel 8) desde la terminal y se comprobó que muestra la bienvenida nueva. Sin cambios de código. | — | — |
+| 03:22 | **Paso 3 (RF-02, CA-01):** pantalla **Lugares de Puno** con una `LazyColumn` de tarjetas (nombre, categoría · distrito, ★ calificación). Tiene su propio `LugaresViewModel` con estados Cargando / Vacío / Éxito / Error (RF-15). La bienvenida tiene un botón **"Explorar lugares"** que abre la lista, y el botón atrás del celular vuelve a la bienvenida. El cambio de pantalla es temporal; en el Paso 5 se usará Navigation Compose. | `ui/lugares/LugaresScreen.kt` (nuevo), `ui/lugares/LugaresViewModel.kt` (nuevo), `ui/bienvenida/BienvenidaScreen.kt`, `MainActivity.kt` | ver abajo |
+| 03:23 | **Probado en el emulador:** la bienvenida muestra el botón, la lista aparece con los 5 lugares y el botón atrás vuelve a la bienvenida. | — | — |
 
 **Prácticas pendientes:**
 1. Cambiar la frase de bienvenida por una propia y ejecutar con ▶️ Run.
 2. Agregar un 6.º lugar a `data/local/LugaresDePrueba.kt` (copiar un bloque `Lugar(...)`, cambiar `id` a 6 y los datos) y comprobar que la bienvenida diga "6 lugares para descubrir".
 3. Ver el estado **Error**: en `BienvenidaScreen.kt` abrir el panel *Split* y mirar el preview `BienvenidaErrorPreview`, con el botón "Reintentar".
+4. En `LugarCard` (`ui/lugares/LugaresScreen.kt`), agregar un cuarto `Text` que muestre `lugar.descripcion`.
 
-**Siguiente paso del plan:** Paso 3, pantalla con la lista de lugares (LazyColumn con tarjetas), con su propio ViewModel y UiState (RF-02, CA-01).
+**Siguiente paso del plan:** Paso 4, pantalla de detalle de un lugar al tocar su tarjeta (RF-02, CA-01).

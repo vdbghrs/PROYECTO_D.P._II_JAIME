@@ -48,6 +48,9 @@ com.waya.app
     ├── bienvenida/
     │   ├── BienvenidaScreen.kt
     │   └── BienvenidaViewModel.kt
+    ├── lugares/
+    │   ├── LugaresScreen.kt     ← lista de lugares en tarjetas (RF-02)
+    │   └── LugaresViewModel.kt
     └── theme/
 ```
 
