@@ -15,7 +15,6 @@ Lo más reciente va al final de cada sesión.
 | 03:06 | **Paso 1 subido a GitHub.** Se añadió `.gitignore` en la raíz para no subir la configuración local de Android Studio (`.idea/`). | `.gitignore`, `app/` | `014bfd3` |
 | 03:08 | Pantalla de bienvenida: se reemplazó "Hello Android!" por **"Waya"** y la frase **"Descubre Puno a tu ritmo"**, centradas con una `Column`. La función `Greeting` pasó a llamarse `Bienvenida`. | `app/app/src/main/java/com/waya/app/MainActivity.kt` | `3cad84d` |
 | 03:10 | Se creó esta bitácora. Bienvenida y bitácora subidas a GitHub. | `docs/BITACORA.md` | `3cad84d` |
-
 | 03:11 | **Paso 2:** se creó la clase `Lugar` (data class con nombre, descripción, categoría, distrito, coordenadas y calificación) y una lista de 5 lugares de prueba de Puno. La bienvenida ahora muestra "5 lugares para descubrir". | `model/Lugar.kt` (nuevo), `data/LugaresDePrueba.kt` (nuevo), `MainActivity.kt` | `2be089d` |
 
 **Prácticas pendientes:**
