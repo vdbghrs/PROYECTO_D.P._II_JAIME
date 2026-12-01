@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import com.waya.app.data.lugaresDePrueba
 import com.waya.app.ui.theme.WayaTheme
 
 class MainActivity : ComponentActivity() {
@@ -46,6 +47,11 @@ fun Bienvenida(modifier: Modifier = Modifier) {
         Text(
             text = "Descubre Puno a tu ritmo",
             style = MaterialTheme.typography.bodyLarge
+        )
+        // Muestra cuántos lugares hay en la lista de prueba
+        Text(
+            text = "${lugaresDePrueba.size} lugares para descubrir",
+            style = MaterialTheme.typography.bodyMedium
         )
     }
 }
