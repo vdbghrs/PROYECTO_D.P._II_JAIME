@@ -51,6 +51,9 @@ com.waya.app
     ├── lugares/
     │   ├── LugaresScreen.kt     ← lista de lugares en tarjetas (RF-02)
     │   └── LugaresViewModel.kt
+    ├── detalle/
+    │   ├── DetalleScreen.kt     ← ficha completa de un lugar (RF-02, RF-03)
+    │   └── DetalleViewModel.kt
     └── theme/
 ```
 
@@ -69,6 +72,7 @@ com.waya.app
 
 ## Pendiente respecto al PDF
 
-- **Modelo de datos:** el PDF separa **atractivos** (imágenes, recomendaciones prácticas, estado de
-  publicación) y **negocios** (dirección, horarios, contacto, valoración agregada). `Lugar` es una
-  versión inicial y se ampliará cuando se conecte al backend y a la base de datos de `db/`.
+- **Modelo de datos:** `Lugar` ya distingue **atractivo** y **negocio** (`TipoLugar`) y tiene
+  recomendaciones, dirección, horario, teléfono, fecha de última actualización y la marca de
+  "dato de referencia" (decisiones tomadas a partir de la investigación de la problemática).
+  Faltan **imágenes**, que se añadirán al conectar el backend y la base de datos de `db/`.

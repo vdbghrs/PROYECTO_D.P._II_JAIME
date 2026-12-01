@@ -29,6 +29,7 @@ import com.waya.app.ui.theme.WayaTheme
 // Pantalla conectada al ViewModel: lee el estado y se lo pasa al contenido.
 @Composable
 fun LugaresScreen(
+    onLugarClick: (Int) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: LugaresViewModel = viewModel()
 ) {
@@ -36,6 +37,7 @@ fun LugaresScreen(
     LugaresContenido(
         estado = estado,
         onReintentar = viewModel::cargarLugares,
+        onLugarClick = onLugarClick,
         modifier = modifier
     )
 }
@@ -45,6 +47,7 @@ fun LugaresScreen(
 fun LugaresContenido(
     estado: LugaresUiState,
     onReintentar: () -> Unit,
+    onLugarClick: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
     when (estado) {
@@ -78,23 +81,24 @@ fun LugaresContenido(
             }
             // LazyColumn solo dibuja las tarjetas que se ven en pantalla
             items(estado.lugares, key = { it.id }) { lugar ->
-                LugarCard(lugar = lugar)
+                LugarCard(lugar = lugar, onClick = { onLugarClick(lugar.id) })
             }
         }
     }
 }
 
-// Tarjeta de un lugar: nombre, categoría, distrito y calificación.
+// Tarjeta de un lugar: nombre, tipo, categoría, distrito y calificación.
+// Al tocarla se abre el detalle.
 @Composable
-fun LugarCard(lugar: Lugar, modifier: Modifier = Modifier) {
-    Card(modifier = modifier.fillMaxWidth()) {
+fun LugarCard(lugar: Lugar, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Card(onClick = onClick, modifier = modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
                 text = lugar.nombre,
                 style = MaterialTheme.typography.titleMedium
             )
             Text(
-                text = "${lugar.categoria} · ${lugar.distrito}",
+                text = "${lugar.tipo.etiqueta} · ${lugar.categoria} · ${lugar.distrito}",
                 style = MaterialTheme.typography.bodyMedium
             )
             Text(
@@ -109,6 +113,6 @@ fun LugarCard(lugar: Lugar, modifier: Modifier = Modifier) {
 @Composable
 fun LugaresExitoPreview() {
     WayaTheme {
-        LugaresContenido(estado = LugaresUiState.Exito(lugaresDePrueba), onReintentar = {})
+        LugaresContenido(estado = LugaresUiState.Exito(lugaresDePrueba), onReintentar = {}, onLugarClick = {})
     }
 }
