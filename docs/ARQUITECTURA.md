@@ -39,12 +39,15 @@ Cada pantalla tiene un `UiState` con los cuatro estados que pide el PDF:
 
 ```
 com.waya.app
-├── MainActivity.kt              ← solo aplica el tema y abre la primera pantalla
+├── MainActivity.kt              ← solo aplica el tema y abre WayaApp
 ├── data
 │   ├── model/Lugar.kt
 │   ├── local/LugaresDePrueba.kt
 │   └── repository/LugarRepository.kt
 └── ui
+    ├── navegacion/
+    │   ├── Rutas.kt             ← dirección de cada pantalla y las 4 pestañas
+    │   └── WayaApp.kt           ← barra inferior + NavHost (qué pantalla va en cada ruta)
     ├── bienvenida/
     │   ├── BienvenidaScreen.kt
     │   └── BienvenidaViewModel.kt
@@ -54,14 +57,31 @@ com.waya.app
     ├── detalle/
     │   ├── DetalleScreen.kt     ← ficha completa de un lugar (RF-02, RF-03)
     │   └── DetalleViewModel.kt
+    ├── proximamente/
+    │   └── ProximamenteScreen.kt ← pantalla temporal de Mapa, Itinerarios y Perfil
     └── theme/
 ```
+
+## Navegación (RNF-01: navegación consistente)
+
+Se usa **Navigation Compose**. Cada pantalla tiene una ruta (`Rutas.kt`) y `WayaApp.kt` decide
+qué pantalla se dibuja en cada ruta. La barra inferior tiene 4 pestañas:
+
+| Pestaña | Contenido | Módulo del PDF |
+|---|---|---|
+| Inicio | Bienvenida → Lista de lugares → Detalle | Módulos 2 y 3 (RF-02, RF-03) |
+| Mapa | Próximamente | Módulo 4 (RF-05) |
+| Itinerarios | Próximamente | Módulo 5 (RF-07, RF-08) |
+| Perfil | Próximamente | Módulo 1 |
+
+Al cambiar de pestaña se guarda en qué pantalla quedó cada una, y el botón atrás del celular
+retrocede: detalle → lista → bienvenida.
 
 ## Tecnologías del PDF y su estado
 
 | Tecnología (PDF §9) | Uso | Estado |
 |---|---|---|
-| Kotlin + Jetpack Compose | UI declarativa | ✅ |
+| Kotlin + Jetpack Compose | UI declarativa y navegación (Navigation Compose) | ✅ |
 | MVVM | ViewModel + UiState + repositorio | ✅ desde la bienvenida |
 | Hilt | Inyección de dependencias | ⏳ Por ahora el ViewModel crea `LugarRepositoryPrueba` como valor por defecto; Hilt lo reemplazará. |
 | Retrofit + OkHttp | Cliente del backend | ⏳ |
