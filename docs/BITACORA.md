@@ -38,3 +38,17 @@ Lo más reciente va al final de cada sesión.
 7. Cambiar el texto de la pantalla "Próximamente" de **Perfil** en `ui/navegacion/WayaApp.kt`.
 
 **Siguiente paso del plan (por confirmar):** Paso 6, **Hilt** (PDF §9, inyección de dependencias): que el repositorio llegue a los ViewModel desde fuera en lugar de crearlo dentro, para después cambiarlo por la versión con Retrofit sin tocar las pantallas.
+
+---
+
+## Sesión 2: 03/12/2026
+
+| Hora | Qué se hizo | Archivos | Commit |
+|---|---|---|---|
+| 17:49 | **Paso 6 (RF-04, CA-02): búsqueda y filtros** en la lista de lugares. Se busca por texto (nombre, descripción, categoría o distrito, sin importar tildes ni mayúsculas) y se filtra por tipo y por categoría. Muestra la cantidad de resultados y, si nada coincide, un mensaje con el botón **"Limpiar filtros"**. Sale de la investigación: los turistas buscan sobre todo lugares y restaurantes, y casi solo conocen Uros. Se hizo antes que Hilt, que pasa a ser un paso posterior. | `ui/lugares/FiltrosLugares.kt` (nuevo), `ui/lugares/LugaresViewModel.kt`, `ui/lugares/LugaresScreen.kt`, `docs/ARQUITECTURA.md` | pendiente |
+| 17:49 | **Pruebas:** 6 pruebas unitarias de los filtros, todas correctas. En el emulador: "Negocio" muestra 2 lugares; "Hospedaje", 1; "amantani" sin tilde encuentra Isla Taquile; al volver del detalle se conserva la búsqueda; "xyz" muestra el mensaje y "Limpiar filtros" devuelve los 7 lugares. | `app/src/test/java/com/waya/app/FiltrosLugaresTest.kt` (nuevo) | pendiente |
+
+**Práctica pendiente (además de las de la sesión 1):**
+8. En `filtrarLugares` (`ui/lugares/FiltrosLugares.kt`), hacer que la búsqueda también encuentre texto de `recomendaciones` (es opcional: usar `lugar.recomendaciones.orEmpty()`). Probar buscando "bloqueador": debe aparecer Uros.
+
+**Siguiente paso (por confirmar):** agregar lugares poco visibles (Amantaní, Llachón, Chucuito, Juli, Cutimbo) o Hilt.

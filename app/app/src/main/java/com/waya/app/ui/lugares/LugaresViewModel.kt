@@ -3,6 +3,7 @@ package com.waya.app.ui.lugares
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.waya.app.data.model.Lugar
+import com.waya.app.data.model.TipoLugar
 import com.waya.app.data.repository.LugarRepository
 import com.waya.app.data.repository.LugarRepositoryPrueba
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -14,17 +15,27 @@ import kotlinx.coroutines.launch
 sealed interface LugaresUiState {
     data object Cargando : LugaresUiState
     data object Vacio : LugaresUiState
-    data class Exito(val lugares: List<Lugar>) : LugaresUiState
+    // "lugares" ya viene filtrado: puede estar vacío si nada coincide con la búsqueda
+    data class Exito(
+        val lugares: List<Lugar>,
+        val categorias: List<String> = emptyList(),
+        val filtros: FiltrosLugares = FiltrosLugares()
+    ) : LugaresUiState
     data class Error(val mensaje: String) : LugaresUiState
 }
 
-// Pide la lista de lugares al repositorio y la expone como estado (RF-02).
+// Pide la lista de lugares al repositorio, aplica los filtros y la expone
+// como estado (RF-02, RF-04).
 class LugaresViewModel(
     private val repositorio: LugarRepository = LugarRepositoryPrueba()
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<LugaresUiState>(LugaresUiState.Cargando)
     val uiState: StateFlow<LugaresUiState> = _uiState.asStateFlow()
+
+    // Lista completa y filtros elegidos. La pantalla solo recibe el resultado.
+    private var todosLosLugares: List<Lugar> = emptyList()
+    private var filtros = FiltrosLugares()
 
     init {
         cargarLugares()
@@ -34,12 +45,33 @@ class LugaresViewModel(
         _uiState.value = LugaresUiState.Cargando
         viewModelScope.launch {
             _uiState.value = try {
-                val lugares = repositorio.obtenerLugares()
-                if (lugares.isEmpty()) LugaresUiState.Vacio
-                else LugaresUiState.Exito(lugares)
+                todosLosLugares = repositorio.obtenerLugares()
+                if (todosLosLugares.isEmpty()) LugaresUiState.Vacio
+                else crearExito()
             } catch (e: Exception) {
                 LugaresUiState.Error("No se pudieron cargar los lugares")
             }
         }
     }
+
+    fun cambiarTexto(texto: String) = aplicar(filtros.copy(texto = texto))
+
+    // Al cambiar el tipo se quita la categoría: "Hospedaje" no existe en Atractivos
+    fun cambiarTipo(tipo: TipoLugar?) = aplicar(filtros.copy(tipo = tipo, categoria = null))
+
+    fun cambiarCategoria(categoria: String?) = aplicar(filtros.copy(categoria = categoria))
+
+    fun limpiarFiltros() = aplicar(FiltrosLugares())
+
+    // Guarda los filtros nuevos y vuelve a calcular la lista
+    private fun aplicar(nuevos: FiltrosLugares) {
+        filtros = nuevos
+        if (_uiState.value is LugaresUiState.Exito) _uiState.value = crearExito()
+    }
+
+    private fun crearExito() = LugaresUiState.Exito(
+        lugares = filtrarLugares(todosLosLugares, filtros),
+        categorias = categoriasDe(todosLosLugares, filtros.tipo),
+        filtros = filtros
+    )
 }

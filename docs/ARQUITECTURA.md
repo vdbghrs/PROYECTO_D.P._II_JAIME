@@ -52,8 +52,9 @@ com.waya.app
     │   ├── BienvenidaScreen.kt
     │   └── BienvenidaViewModel.kt
     ├── lugares/
-    │   ├── LugaresScreen.kt     ← lista de lugares en tarjetas (RF-02)
-    │   └── LugaresViewModel.kt
+    │   ├── LugaresScreen.kt     ← buscador, filtros y lista en tarjetas (RF-02, RF-04)
+    │   ├── LugaresViewModel.kt  ← guarda los filtros elegidos y calcula la lista
+    │   └── FiltrosLugares.kt    ← reglas de búsqueda y filtro (RF-04)
     ├── detalle/
     │   ├── DetalleScreen.kt     ← ficha completa de un lugar (RF-02, RF-03)
     │   └── DetalleViewModel.kt
@@ -61,6 +62,16 @@ com.waya.app
     │   └── ProximamenteScreen.kt ← pantalla temporal de Mapa, Itinerarios y Perfil
     └── theme/
 ```
+
+## Búsqueda y filtros (RF-04, CA-02)
+
+`Pantalla (escribe o toca un chip) → ViewModel (actualiza FiltrosLugares) → filtrarLugares() → Exito → Pantalla`
+
+- El texto se busca en nombre, descripción, categoría y distrito, sin importar tildes ni mayúsculas.
+- Un lugar aparece solo si cumple **todos** los filtros: texto, tipo y categoría.
+- Al cambiar el tipo se quita la categoría elegida, porque cada tipo tiene las suyas.
+- Por ahora se filtra en el celular sobre la lista ya cargada.
+- Pruebas: `app/app/src/test/java/com/waya/app/FiltrosLugaresTest.kt`.
 
 ## Navegación (RNF-01: navegación consistente)
 
