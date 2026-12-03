@@ -30,7 +30,7 @@ Lo más reciente va al final de cada sesión.
 
 **Prácticas pendientes:**
 1. Cambiar la frase de bienvenida por una propia y ejecutar con ▶️ Run.
-2. Agregar un 8.º lugar a `data/local/LugaresDePrueba.kt` (copiar un bloque `Lugar(...)`, cambiar `id` a 8 y los datos) y comprobar que la bienvenida diga "8 lugares para descubrir".
+2. Agregar un 13.º lugar a `data/local/LugaresDePrueba.kt` (copiar un bloque `Lugar(...)`, cambiar `id` a 13 y los datos) y comprobar que la bienvenida diga "13 lugares para descubrir".
 3. Ver el estado **Error**: en `BienvenidaScreen.kt` abrir el panel *Split* y mirar el preview `BienvenidaErrorPreview`, con el botón "Reintentar".
 4. En `LugarCard` (`ui/lugares/LugaresScreen.kt`), agregar un cuarto `Text` que muestre `lugar.descripcion`.
 5. Agregar un campo nuevo `precioReferencial: String? = null` a `Lugar` y mostrarlo en el detalle con `Dato(...)`, igual que `horario`. Es el tipo de cambio que podría pedir el ingeniero.
@@ -47,8 +47,10 @@ Lo más reciente va al final de cada sesión.
 |---|---|---|---|
 | 17:49 | **Paso 6 (RF-04, CA-02): búsqueda y filtros** en la lista de lugares. Se busca por texto (nombre, descripción, categoría o distrito, sin importar tildes ni mayúsculas) y se filtra por tipo y por categoría. Muestra la cantidad de resultados y, si nada coincide, un mensaje con el botón **"Limpiar filtros"**. Sale de la investigación: los turistas buscan sobre todo lugares y restaurantes, y casi solo conocen Uros. Se hizo antes que Hilt, que pasa a ser un paso posterior. | `ui/lugares/FiltrosLugares.kt` (nuevo), `ui/lugares/LugaresViewModel.kt`, `ui/lugares/LugaresScreen.kt`, `docs/ARQUITECTURA.md` | `f410cfc` |
 | 17:49 | **Pruebas:** 6 pruebas unitarias de los filtros, todas correctas. En el emulador: "Negocio" muestra 2 lugares; "Hospedaje", 1; "amantani" sin tilde encuentra Isla Taquile; al volver del detalle se conserva la búsqueda; "xyz" muestra el mensaje y "Limpiar filtros" devuelve los 7 lugares. | `app/src/test/java/com/waya/app/FiltrosLugaresTest.kt` (nuevo) | `f410cfc` |
+| 18:02 | **Paso 7 (RF-02, CA-01): 5 atractivos poco visibles:** Isla Amantaní, Llachón, Chucuito e Inca Uyo, Templos coloniales de Juli y Chullpas de Cutimbo. Ahora hay 12 lugares. Nueva categoría **"Turismo comunitario"** (Amantaní y Llachón), que aparece sola en los filtros. Sale de la investigación: el turismo se concentra en Uros. Ubicación y distrito consultados en OpenStreetMap y Wikipedia; las **calificaciones son de prueba** y todo está marcado como "Dato de referencia". | `data/local/LugaresDePrueba.kt` | pendiente |
+| 18:02 | **Pruebas:** se ajustaron 2 pruebas a los datos nuevos y las 6 pasan. En el emulador: la bienvenida dice "12 lugares para descubrir", el buscador encuentra los 5 y "Turismo comunitario" muestra 2. | `app/src/test/java/com/waya/app/FiltrosLugaresTest.kt` | pendiente |
 
 **Práctica pendiente (además de las de la sesión 1):**
 8. En `filtrarLugares` (`ui/lugares/FiltrosLugares.kt`), hacer que la búsqueda también encuentre texto de `recomendaciones` (es opcional: usar `lugar.recomendaciones.orEmpty()`). Probar buscando "bloqueador": debe aparecer Uros.
 
-**Siguiente paso (por confirmar):** agregar lugares poco visibles (Amantaní, Llachón, Chucuito, Juli, Cutimbo) o Hilt.
+**Siguiente paso (por confirmar):** **Hilt** (PDF §9, inyección de dependencias).

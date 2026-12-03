@@ -22,8 +22,8 @@ class FiltrosLugaresTest {
 
     @Test
     fun texto_ignoraTildesMayusculasYEspacios() {
-        // Isla Taquile (id 3) está en el distrito de Amantaní
-        assertEquals(listOf(3), ids(FiltrosLugares(texto = " AMANTANI ")))
+        // Isla Taquile (id 3) está en el distrito de Amantaní; Isla Amantaní es el id 8
+        assertEquals(listOf(3, 8), ids(FiltrosLugares(texto = " AMANTANI ")))
     }
 
     @Test
@@ -53,7 +53,7 @@ class FiltrosLugaresTest {
             categoriasDe(lugaresDePrueba, TipoLugar.NEGOCIO)
         )
         assertEquals(
-            listOf("Mirador", "Naturaleza", "Patrimonio cultural"),
+            listOf("Mirador", "Naturaleza", "Patrimonio cultural", "Turismo comunitario"),
             categoriasDe(lugaresDePrueba, TipoLugar.ATRACTIVO)
         )
     }

@@ -101,5 +101,76 @@ val lugaresDePrueba = listOf(
         horario = "Atención las 24 horas",
         telefono = "000 000 000",
         ultimaActualizacion = "01/12/2026"
+    ),
+    // Atractivos poco visibles: según la investigación, el turismo se concentra en Uros
+    Lugar(
+        id = 8,
+        nombre = "Isla Amantaní",
+        tipo = TipoLugar.ATRACTIVO,
+        descripcion = "Isla del lago Titicaca, al norte de Taquile, con comunidades agrícolas y tejido tradicional.",
+        categoria = "Turismo comunitario",
+        distrito = "Amantaní",
+        latitud = -15.6650,
+        longitud = -69.7107,
+        calificacion = 4.5,
+        recomendaciones = "Se llega en bote: confirmar horarios de ida y vuelta. Llevar abrigo. " +
+            "Caminar despacio por la altura.",
+        ultimaActualizacion = "03/12/2026"
+    ),
+    Lugar(
+        id = 9,
+        nombre = "Llachón",
+        tipo = TipoLugar.ATRACTIVO,
+        descripcion = "Comunidad rural de la península de Capachica, a orillas del lago Titicaca.",
+        categoria = "Turismo comunitario",
+        distrito = "Capachica",
+        latitud = -15.7229,
+        longitud = -69.7839,
+        calificacion = 4.4,
+        recomendaciones = "Se llega por carretera o en bote. " +
+            "Coordinar la visita con la comunidad antes de viajar.",
+        ultimaActualizacion = "03/12/2026"
+    ),
+    Lugar(
+        id = 10,
+        nombre = "Chucuito e Inca Uyo",
+        tipo = TipoLugar.ATRACTIVO,
+        descripcion = "Pueblo con templos coloniales y el sitio arqueológico Inca Uyo, a unos 18 km de Puno.",
+        categoria = "Patrimonio cultural",
+        distrito = "Chucuito",
+        latitud = -15.8922,
+        longitud = -69.8888,
+        calificacion = 4.2,
+        recomendaciones = "Se puede visitar en medio día desde Puno. " +
+            "Confirmar el horario de los templos.",
+        ultimaActualizacion = "03/12/2026"
+    ),
+    Lugar(
+        id = 11,
+        nombre = "Templos coloniales de Juli",
+        tipo = TipoLugar.ATRACTIVO,
+        descripcion = "Ciudad a orillas del lago, llamada \"pequeña Roma de América\" por sus cuatro templos coloniales.",
+        categoria = "Patrimonio cultural",
+        distrito = "Juli",
+        latitud = -16.2133,
+        longitud = -69.4592,
+        calificacion = 4.3,
+        recomendaciones = "Está lejos de Puno: salir temprano. " +
+            "Confirmar qué templos están abiertos.",
+        ultimaActualizacion = "03/12/2026"
+    ),
+    Lugar(
+        id = 12,
+        nombre = "Chullpas de Cutimbo",
+        tipo = TipoLugar.ATRACTIVO,
+        descripcion = "Torres funerarias sobre una meseta, a más de 4000 metros de altura.",
+        categoria = "Patrimonio cultural",
+        distrito = "Pichacani",
+        latitud = -16.0208,
+        longitud = -70.0022,
+        calificacion = 4.3,
+        recomendaciones = "Subir despacio por la altura. " +
+            "Llevar agua y abrigo, y acordar el transporte de regreso.",
+        ultimaActualizacion = "03/12/2026"
     )
 )
