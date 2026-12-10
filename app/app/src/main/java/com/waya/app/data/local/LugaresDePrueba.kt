@@ -172,5 +172,18 @@ val lugaresDePrueba = listOf(
         recomendaciones = "Subir despacio por la altura. " +
             "Llevar agua y abrigo, y acordar el transporte de regreso.",
         ultimaActualizacion = "03/12/2026"
+    ),
+    Lugar(
+        id = 13,
+        nombre = "Mirador Kuntur Wasi",
+        tipo = TipoLugar.ATRACTIVO,
+        descripcion = "Mirador panorámico en el cerro Monos con vista hacia la ciudad de Juliaca.",
+        categoria = "Mirador",
+        distrito = "Juliaca",
+        latitud = -15.4997,
+        longitud = -70.1336,
+        calificacion = 4.2,
+        recomendaciones = "Visitar con luz de día y llevar abrigo por el viento.",
+        ultimaActualizacion = "10/12/2026"
     )
 )
