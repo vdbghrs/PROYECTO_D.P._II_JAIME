@@ -63,6 +63,6 @@ Lo más reciente va al final de cada sesión.
 |---|---|---|---|
 | 01:00 | **Aporte de MelvinPandia32:** se agregó el lugar 13, **Mirador Kuntur Wasi** (Atractivo · Mirador). Ahora hay 13 lugares. | `data/local/LugaresDePrueba.kt` | `e3f7de3` |
 | 18:10 | Android Studio no podía ejecutar la app ("Couldn't terminate previous instance of app"): el emulador Pixel 8 estaba trabado. El código compilaba bien. Se reinició el emulador. Sin cambios de código. | — | — |
-| 18:25 | **Corrección del lugar 13:** sus datos lo ubicaban en Juliaca ("cerro Monos"), pero el Mirador Kuntur Wasi está en la ciudad de Puno, en Orkapata (OpenStreetMap). Se corrigieron distrito, coordenadas y descripción, y se añadió una recomendación por la altura. **Probado:** 7 pruebas correctas; en el emulador la bienvenida dice "13 lugares para descubrir" y "kuntur" encuentra el mirador en Puno. | `data/local/LugaresDePrueba.kt` | pendiente |
+| 18:25 | **Corrección del lugar 13:** sus datos lo ubicaban en Juliaca ("cerro Monos"), pero el Mirador Kuntur Wasi está en la ciudad de Puno, en Orkapata (OpenStreetMap). Se corrigieron distrito, coordenadas y descripción, y se añadió una recomendación por la altura. **Probado:** 7 pruebas correctas; en el emulador la bienvenida dice "13 lugares para descubrir" y "kuntur" encuentra el mirador en Puno. | `data/local/LugaresDePrueba.kt` | `55bcbdd` |
 
 **Siguiente paso (por confirmar):** **Hilt** (PDF §9, inyección de dependencias).
