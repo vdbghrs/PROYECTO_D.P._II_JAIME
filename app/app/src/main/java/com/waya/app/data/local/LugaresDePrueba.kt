@@ -177,13 +177,14 @@ val lugaresDePrueba = listOf(
         id = 13,
         nombre = "Mirador Kuntur Wasi",
         tipo = TipoLugar.ATRACTIVO,
-        descripcion = "Mirador panorámico en el cerro Monos con vista hacia la ciudad de Juliaca.",
+        descripcion = "Mirador dedicado al cóndor andino, con vista a la ciudad de Puno y al lago Titicaca.",
         categoria = "Mirador",
-        distrito = "Juliaca",
-        latitud = -15.4997,
-        longitud = -70.1336,
+        distrito = "Puno",
+        latitud = -15.8472,
+        longitud = -70.0300,
         calificacion = 4.2,
-        recomendaciones = "Visitar con luz de día y llevar abrigo por el viento.",
+        recomendaciones = "Visitar con luz de día y llevar abrigo por el viento. " +
+            "Subir despacio por la altura.",
         ultimaActualizacion = "10/12/2026"
     )
 )
