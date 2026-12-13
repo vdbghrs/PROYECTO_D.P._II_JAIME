@@ -66,3 +66,13 @@ Lo más reciente va al final de cada sesión.
 | 18:25 | **Corrección del lugar 13:** sus datos lo ubicaban en Juliaca ("cerro Monos"), pero el Mirador Kuntur Wasi está en la ciudad de Puno, en Orkapata (OpenStreetMap). Se corrigieron distrito, coordenadas y descripción, y se añadió una recomendación por la altura. **Probado:** 7 pruebas correctas; en el emulador la bienvenida dice "13 lugares para descubrir" y "kuntur" encuentra el mirador en Puno. | `data/local/LugaresDePrueba.kt` | `55bcbdd` |
 
 **Siguiente paso (por confirmar):** **Hilt** (PDF §9, inyección de dependencias).
+
+---
+
+## Sesión 4: 13/12/2026
+
+| Hora | Qué se hizo | Archivos | Commit |
+|---|---|---|---|
+| 13:04 | **Aporte de 2004melenudo:** lugares 14 y 15, **Lampa, la ciudad rosada** y **Complejo Arqueológico de Pucará** (Patrimonio cultural, RF-02). Ahora hay 15 lugares. Botón **"Volver a la lista"** con forma de globo en el detalle. Cambios en el README. | `data/local/LugaresDePrueba.kt`, `ui/theme/FormaGlobo.kt` (nuevo), `ui/detalle/DetalleScreen.kt`, `README.md` | `95ff105`, `03af60b` |
+| 15:51 | **Aporte de 2004melenudo:** foto de los Uros como fondo de la bienvenida (W. Bulach, Wikimedia Commons, CC BY-SA 4.0). La imagen `fondo_puno` no se subió, así que la app no compilaba. | `ui/theme/FondoFoto.kt` (nuevo), `ui/bienvenida/BienvenidaScreen.kt` | `2f84a7c` |
+| 18:58 | **Corrección:** se agregó la imagen que faltaba, `fondo_puno.jpg` (la misma foto de W. Bulach, "00 1634 Titicacasee - Uros islands", a 1280 px). Va en `drawable-nodpi` para que Android no la escale según la pantalla. **Probado:** la app compila y las pruebas unitarias pasan. Falta verla en el emulador. | `res/drawable-nodpi/fondo_puno.jpg` (nuevo) | (pendiente) |
