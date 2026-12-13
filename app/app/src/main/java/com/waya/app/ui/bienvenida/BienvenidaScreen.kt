@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.waya.app.ui.theme.WayaTheme
+import com.waya.app.ui.theme.fondoFotoPuno
 
 // Pantalla conectada al ViewModel: lee el estado y se lo pasa al contenido.
 @Composable
@@ -44,7 +45,7 @@ fun BienvenidaContenido(
     modifier: Modifier = Modifier
 ) {
     Column(
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier.fillMaxSize().fondoFotoPuno(),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
