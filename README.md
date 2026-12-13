@@ -1,9 +1,8 @@
 # PROYECTO_D.P._II_JAIME
-CREACION DE APP MOVIL DE EL CURSO DE DESARROLLO DE PLATAFORMAS 2
+APP MOVIL DE EL CURSO DE DESARROLLO DE PLATAFORMAS 2
 
 ## ExplorePuno: base de datos local
-
-El repositorio actualmente contiene la documentación inicial del curso, sin backend ni motor de base de datos configurado. El esquema inicial usa PostgreSQL 16 y Docker Compose. PostgreSQL ofrece claves foráneas, restricciones e índices para las relaciones del catálogo turístico; Compose permite ejecutar la base local sin instalar un servidor ni acoplarla a una futura aplicación Android.
+ LUGARES TURISTICOS EXPLORADOS Y VISUALIZADOS EN PUNO
 
 ### Requisitos
 
@@ -49,3 +48,5 @@ Para detener el contenedor y conservar la base: `docker compose stop db`. Para i
 - Se incluyen rangos de coordenadas para fichas de lugares. No existe campo para ubicación personal de usuarios.
 
 El SQL de acceso a datos está en `db/`; la lógica de backend aún no existe y debe añadirse en una capa separada cuando se defina esa parte del proyecto. El archivo `ProyectoFinal.pdf` no está presente en el repositorio revisado, así que este esquema se limita a los requisitos proporcionados en la solicitud.
+
+NOTA: EDITADO POR JAIME, MELVIN Y VANESA 

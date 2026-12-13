@@ -26,6 +26,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.waya.app.data.local.lugaresDePrueba
 import com.waya.app.data.model.Lugar
+import com.waya.app.ui.theme.BotonGlobo
 import com.waya.app.ui.theme.WayaTheme
 
 // Pantalla conectada al ViewModel: carga el lugar con el id recibido.
@@ -139,7 +140,7 @@ fun FichaLugar(lugar: Lugar, onVolver: () -> Unit, modifier: Modifier = Modifier
             style = MaterialTheme.typography.bodySmall
         )
 
-        Button(onClick = onVolver) { Text("Volver a la lista") }
+        BotonGlobo(onClick = onVolver) { Text("Volver a la lista") }
     }
 }
 

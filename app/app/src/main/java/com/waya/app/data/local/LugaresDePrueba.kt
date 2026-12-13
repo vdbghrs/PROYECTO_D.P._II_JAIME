@@ -186,5 +186,33 @@ val lugaresDePrueba = listOf(
         recomendaciones = "Visitar con luz de día y llevar abrigo por el viento. " +
             "Subir despacio por la altura.",
         ultimaActualizacion = "10/12/2026"
+    ),
+    Lugar(
+        id = 14,
+        nombre = "Lampa, la ciudad rosada",
+        tipo = TipoLugar.ATRACTIVO,
+        descripcion = "Pueblo colonial de casas color rosa, con el templo Santiago Apóstol y una réplica de La Piedad de Miguel Ángel.",
+        categoria = "Patrimonio cultural",
+        distrito = "Lampa",
+        latitud = -15.3636,
+        longitud = -70.3656,
+        calificacion = 4.3,
+        recomendaciones = "Queda pasando Juliaca: salir temprano. " +
+                "Confirmar el horario de visita del templo.",
+        ultimaActualizacion = "13/12/2026"
+    ),
+    Lugar(
+        id = 15,
+        nombre = "Complejo Arqueológico de Pucará",
+        tipo = TipoLugar.ATRACTIVO,
+        descripcion = "Sitio preinca con pirámides escalonadas, como Kalasaya, y un museo lítico con esculturas de piedra.",
+        categoria = "Patrimonio cultural",
+        distrito = "Pucará",
+        latitud = -15.0489,
+        longitud = -70.3786,
+        calificacion = 4.2,
+        recomendaciones = "Está en la carretera de Juliaca a Cusco. " +
+                "Confirmar el horario del museo y caminar despacio por la altura.",
+        ultimaActualizacion = "13/12/2026"
     )
 )
