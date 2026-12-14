@@ -160,11 +160,15 @@ test('RF-12: recomendaciones con y sin sesión', async () => {
   assert.ok(visitante.datos.length > 0);
   assert.strictEqual(visitante.datos[0].motivo, 'Mejor valorado');
 
-  const token = await entrar('turista@waya.pe');
+  // Usuario nuevo, sin otros favoritos, para que el resultado no dependa de datos anteriores
+  const nuevo = await pedir('POST', '/auth/registro', {
+    cuerpo: { nombre: 'Prueba RF12', email: `rf12_${Date.now()}@waya.pe`, password: 'secreto1' }
+  });
+  const token = nuevo.datos.token;
   await pedir('POST', '/favoritos/4', { token });   // un mirador
   const conSesion = await pedir('GET', '/recomendaciones', { token });
+  assert.ok(conSesion.datos.length > 0);
   assert.ok(conSesion.datos.every((l) => l.categoria === 'Mirador' && l.id !== 4));
-  await pedir('DELETE', '/favoritos/4', { token });
 });
 
 test('RF-13 / RF-14: responsable edita solo su negocio; admin gestiona usuarios', async () => {
