@@ -2,7 +2,6 @@ package com.waya.app.ui.itinerarios
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.waya.app.Contenedor
 import com.waya.app.data.model.Itinerario
 import com.waya.app.data.model.Usuario
 import com.waya.app.data.remote.mensajeDeError
@@ -12,6 +11,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 // Estados de la lista de itinerarios (RF-15)
 sealed interface ItinerariosUiState {
@@ -22,9 +23,10 @@ sealed interface ItinerariosUiState {
 }
 
 // Pestaña Itinerarios: lista, crear y eliminar (RF-07).
-class ItinerariosViewModel(
-    sesion: SesionRepository = Contenedor.sesion,
-    private val repositorio: ItinerarioRepository = ItinerarioRepository()
+@HiltViewModel
+class ItinerariosViewModel @Inject constructor(
+    sesion: SesionRepository,
+    private val repositorio: ItinerarioRepository
 ) : ViewModel() {
 
     val usuario: StateFlow<Usuario?> = sesion.usuario

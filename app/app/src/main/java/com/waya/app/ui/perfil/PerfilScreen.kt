@@ -34,7 +34,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.waya.app.data.local.lugaresDePrueba
 import com.waya.app.data.model.Lugar
 import com.waya.app.data.model.Usuario
@@ -45,7 +45,7 @@ import com.waya.app.ui.theme.WayaTheme
 fun PerfilScreen(
     onLugarClick: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: PerfilViewModel = viewModel()
+    viewModel: PerfilViewModel = hiltViewModel()
 ) {
     val usuario by viewModel.usuario.collectAsStateWithLifecycle()
     val formulario by viewModel.formulario.collectAsStateWithLifecycle()

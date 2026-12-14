@@ -36,13 +36,21 @@ Cómo correrlo: `backend/README.md`.
 | **Modelo** (`data/model/`) | Clases de datos (`Lugar`, `Usuario`, `Itinerario`, `Resena`). | Solo datos, sin lógica de pantalla. |
 | **Fuente local** (`data/local/`) | `SesionLocal` (DataStore) y datos de prueba marcados como tales. | La sesión es lo único que se guarda en el teléfono. |
 
-### Inyección de dependencias
+### Inyección de dependencias con Hilt (PDF §9)
 
-Cada ViewModel recibe sus repositorios como **parámetros con valor por defecto**
-(`class PerfilViewModel(sesion: SesionRepository = Contenedor.sesion, ...)`). Así la pantalla no los
-crea y en una prueba se le puede pasar otro. La sesión es única para toda la app: la crea
-`WayaAplicacion` al arrancar y la guarda en `Contenedor`. Hilt (PDF §9) haría lo mismo de forma
-automática con `@HiltViewModel` y un `@Module`; quedó como mejora (ver la tabla de tecnologías).
+Nadie crea sus dependencias con `new`/`()`: **Hilt** las crea y las entrega.
+
+| Pieza | Qué hace |
+|---|---|
+| `WayaAplicacion` con `@HiltAndroidApp` | Enciende Hilt al abrir la app y restaura la sesión |
+| `MainActivity` con `@AndroidEntryPoint` | Permite entregar ViewModel a sus pantallas |
+| `di/ModuloDatos.kt` (`@Module`) | Dice cómo crear `WayaApi` (Retrofit) y `SesionLocal` (DataStore), y que `LugarRepository` es `LugarRepositoryRemoto` |
+| Repositorios con `@Inject constructor` | Hilt sabe crearlos solo; `SesionRepository` es `@Singleton` (una sesión para toda la app) |
+| ViewModel con `@HiltViewModel` + `@Inject constructor` | Reciben sus repositorios ya creados |
+| Pantallas con `viewModel: X = hiltViewModel()` | Piden el ViewModel a Hilt |
+
+Para probar sin backend bastaría con cambiar en `ModuloRepositorios` `LugarRepositoryRemoto` por
+`LugarRepositoryPrueba`; ninguna pantalla ni ViewModel cambia.
 
 ## Sesión y seguridad (RF-01, RNF-04)
 
@@ -70,7 +78,8 @@ Cada pantalla tiene un `UiState` con los cuatro estados que pide el PDF:
 com.waya.app
 ├── MainActivity.kt              ← solo aplica el tema y abre WayaApp
 ├── data
-├── WayaAplicacion.kt            ← se crea al abrir la app: prepara la sesión (Contenedor)
+├── WayaAplicacion.kt            ← @HiltAndroidApp: enciende Hilt y restaura la sesión
+├── di/ModuloDatos.kt            ← módulo de Hilt: cómo crear Retrofit, DataStore y el repositorio
 ├── data
 │   ├── model/                   ← Lugar, Usuario, Itinerario, Resena
 │   ├── local/
@@ -178,7 +187,7 @@ retrocede: detalle → lista → bienvenida.
 |---|---|---|
 | Kotlin + Jetpack Compose | UI declarativa y navegación (Navigation Compose) | ✅ |
 | MVVM | ViewModel + UiState + repositorio | ✅ desde la bienvenida |
-| Hilt | Inyección de dependencias | ⏳ Inyección manual: parámetros con valor por defecto + `Contenedor`. Hilt lo automatizaría. |
+| Hilt | Inyección de dependencias | ✅ `@HiltAndroidApp`, `@HiltViewModel`, `di/ModuloDatos.kt` (Hilt 2.61 + KSP) |
 | Retrofit + OkHttp | Cliente del backend | ✅ `data/remote/` (Gson para el JSON) |
 | DataStore | Sesión (token y datos del usuario) | ✅ `data/local/SesionLocal.kt` |
 | GPS / Location Services y mapas | Mapa con los lugares y la posición del usuario | ✅ mapa y "mi ubicación" con permiso · ✅ ruta por Google Maps · ⏳ ruta dibujada en la app (Routes API) |
@@ -187,7 +196,7 @@ retrocede: detalle → lista → bienvenida.
 
 ## Pendiente respecto al PDF
 
-- **Hilt** (inyección automática) y **ruta dibujada con Routes API** dentro del mapa.
+- **Ruta dibujada con Routes API** dentro del mapa (hoy la ruta se abre en Google Maps).
 - **Pantallas de administración en la app**: el responsable y el administrador ya pueden editar
   lugares, moderar reseñas y cambiar roles, pero desde Swagger (`/api-docs`), no desde la app.
 - **Paginación** de listas (RNF-03): con 15 lugares no hace falta todavía.

@@ -10,6 +10,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 // Estados del detalle de un itinerario (RF-15)
 sealed interface ItinerarioDetalleUiState {
@@ -19,8 +21,9 @@ sealed interface ItinerarioDetalleUiState {
 }
 
 // Detalle de un itinerario: editar, quitar lugares y cambiar el orden (RF-07, RF-08).
-class ItinerarioDetalleViewModel(
-    private val repositorio: ItinerarioRepository = ItinerarioRepository()
+@HiltViewModel
+class ItinerarioDetalleViewModel @Inject constructor(
+    private val repositorio: ItinerarioRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<ItinerarioDetalleUiState>(ItinerarioDetalleUiState.Cargando)

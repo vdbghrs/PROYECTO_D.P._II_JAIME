@@ -5,11 +5,12 @@ import androidx.lifecycle.viewModelScope
 import com.waya.app.data.model.Lugar
 import com.waya.app.data.model.TipoLugar
 import com.waya.app.data.repository.LugarRepository
-import com.waya.app.data.repository.LugarRepositoryRemoto
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 // Estados de la pantalla de lista (RF-15: cargando, vacío, error y éxito)
 sealed interface LugaresUiState {
@@ -26,8 +27,9 @@ sealed interface LugaresUiState {
 
 // Pide la lista de lugares al repositorio, aplica los filtros y la expone
 // como estado (RF-02, RF-04).
-class LugaresViewModel(
-    private val repositorio: LugarRepository = LugarRepositoryRemoto()
+@HiltViewModel
+class LugaresViewModel @Inject constructor(
+    private val repositorio: LugarRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<LugaresUiState>(LugaresUiState.Cargando)

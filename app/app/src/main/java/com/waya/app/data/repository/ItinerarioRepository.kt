@@ -4,11 +4,11 @@ import com.waya.app.data.model.DatosItinerario
 import com.waya.app.data.model.Itinerario
 import com.waya.app.data.model.LugarParaAgregar
 import com.waya.app.data.model.NuevoOrden
-import com.waya.app.data.remote.ClienteApi
 import com.waya.app.data.remote.WayaApi
+import javax.inject.Inject
 
 // RF-07 y RF-08: itinerarios del usuario y sus lugares en orden.
-class ItinerarioRepository(private val api: WayaApi = ClienteApi.api) {
+class ItinerarioRepository @Inject constructor(private val api: WayaApi) {
     suspend fun obtenerItinerarios(): List<Itinerario> = api.obtenerItinerarios()
     suspend fun obtenerItinerario(id: Int): Itinerario = api.obtenerItinerario(id)
 

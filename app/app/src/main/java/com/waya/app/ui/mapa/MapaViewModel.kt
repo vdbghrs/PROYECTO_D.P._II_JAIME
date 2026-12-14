@@ -4,11 +4,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.waya.app.data.model.Lugar
 import com.waya.app.data.repository.LugarRepository
-import com.waya.app.data.repository.LugarRepositoryRemoto
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 // Estados de la pantalla del mapa (RF-15: cargando, vacío, éxito y error).
 sealed interface MapaUiState {
@@ -19,8 +20,9 @@ sealed interface MapaUiState {
 }
 
 // Pide los lugares al repositorio para dibujar un marcador por cada uno (RF-05).
-class MapaViewModel(
-    private val repositorio: LugarRepository = LugarRepositoryRemoto()
+@HiltViewModel
+class MapaViewModel @Inject constructor(
+    private val repositorio: LugarRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<MapaUiState>(MapaUiState.Cargando)

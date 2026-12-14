@@ -42,7 +42,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.waya.app.data.local.lugaresDePrueba
 import com.waya.app.data.model.Itinerario
 import com.waya.app.data.model.Lugar
@@ -54,7 +54,7 @@ fun ItinerarioDetalleScreen(
     onLugarClick: (Int) -> Unit,
     onVolver: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: ItinerarioDetalleViewModel = viewModel()
+    viewModel: ItinerarioDetalleViewModel = hiltViewModel()
 ) {
     LaunchedEffect(itinerarioId) { viewModel.cargar(itinerarioId) }
 

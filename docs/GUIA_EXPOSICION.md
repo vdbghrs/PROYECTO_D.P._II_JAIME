@@ -69,10 +69,16 @@ que acordarse de mandarlo.
 En **DataStore** (`data/local/SesionLocal.kt`), un archivo pequeño dentro del teléfono. Al abrir la
 app, `WayaAplicacion` lo lee y restaura la sesión (`SesionRepository.restaurar()`).
 
-**¿Por qué no usaron Hilt?**
-Usamos inyección **manual**: cada ViewModel recibe sus repositorios como parámetro con valor por
-defecto, y la sesión compartida está en `Contenedor` (`WayaAplicacion.kt`). Es lo mismo que haría
-Hilt, pero escrito a mano. Hilt lo automatizaría con `@HiltViewModel` e `@Inject`.
+**¿Qué es Hilt y cómo lo usan?**
+Inyección de dependencias: Hilt crea los objetos y se los entrega a quien los necesita.
+`@HiltAndroidApp` en `WayaAplicacion`, `@AndroidEntryPoint` en `MainActivity`, `@HiltViewModel` +
+`@Inject constructor(...)` en cada ViewModel, y `hiltViewModel()` en cada pantalla.
+`di/ModuloDatos.kt` le enseña a crear Retrofit (`WayaApi`) y DataStore (`SesionLocal`), y que
+`LugarRepository` es la versión remota. `SesionRepository` es `@Singleton`: una sola sesión.
+
+**¿Para qué sirve eso?**
+Las pantallas y ViewModel no dependen de cómo se crean los datos. Para usar datos de prueba sin
+backend se cambia una sola línea en `ModuloRepositorios` (`@Binds`).
 
 **¿Cómo funciona la navegación?**
 Navigation Compose: cada pantalla tiene una ruta (`ui/navegacion/Rutas.kt`) y `WayaApp.kt` define
@@ -151,6 +157,9 @@ y `lugar_responsables`. Usan `users` y `roles` del esquema inicial.
 7. **Nuevo endpoint**: `GET /api/lugares/:id/favoritos/total` que cuente cuántos usuarios lo
    guardaron. Ruta en `lugares.routes.js` + función en un controller + documentarlo en `openapi.yaml`.
 8. **Cambiar el ícono de una pestaña**: en `ui/navegacion/Rutas.kt`.
+9. **Usar datos de prueba sin backend (Hilt)**: en `di/ModuloDatos.kt`, cambiar
+   `remoto: LugarRepositoryRemoto` por `prueba: LugarRepositoryPrueba` y agregar `@Inject constructor()`
+   a `LugarRepositoryPrueba`. La lista sale sin backend (favoritos e itinerarios siguen necesitándolo).
 
 ## 5. Reparto sugerido
 

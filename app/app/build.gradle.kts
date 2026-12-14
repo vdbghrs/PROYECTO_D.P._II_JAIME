@@ -2,6 +2,8 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.secrets.gradle.plugin)
+    alias(libs.plugins.hilt.android)
+    alias(libs.plugins.ksp)
 }
 
 android {
@@ -68,6 +70,11 @@ dependencies {
     // Retrofit: pide los lugares al backend (Paso 9b)
     implementation(libs.squareup.retrofit)
     implementation(libs.squareup.retrofit.converter.gson)
+
+    // Hilt: inyección de dependencias (PDF §9), igual que los ejemplos del ingeniero
+    implementation(libs.hilt.android)
+    ksp(libs.hilt.compiler)
+    implementation(libs.androidx.hilt.viewmodel.compose)
 
     // DataStore: guarda la sesión para no pedir login cada vez (Paso 10b)
     implementation(libs.androidx.datastore.preferences)

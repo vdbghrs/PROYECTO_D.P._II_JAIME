@@ -2,11 +2,11 @@ package com.waya.app.data.repository
 
 import com.waya.app.data.model.DatosResena
 import com.waya.app.data.model.ResumenResenas
-import com.waya.app.data.remote.ClienteApi
 import com.waya.app.data.remote.WayaApi
+import javax.inject.Inject
 
 // RF-10 y RF-11: reseñas de un lugar y su promedio (lo calcula el backend).
-class ResenaRepository(private val api: WayaApi = ClienteApi.api) {
+class ResenaRepository @Inject constructor(private val api: WayaApi) {
     suspend fun obtenerResumen(lugarId: Int): ResumenResenas = api.obtenerResenas(lugarId)
 
     // Crea la reseña o edita la que ya tenía el usuario (regla: una por lugar)

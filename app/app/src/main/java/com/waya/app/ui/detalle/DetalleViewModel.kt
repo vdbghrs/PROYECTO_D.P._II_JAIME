@@ -2,7 +2,6 @@ package com.waya.app.ui.detalle
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.waya.app.Contenedor
 import com.waya.app.data.model.Itinerario
 import com.waya.app.data.model.Lugar
 import com.waya.app.data.model.ResumenResenas
@@ -11,7 +10,6 @@ import com.waya.app.data.remote.mensajeDeError
 import com.waya.app.data.repository.FavoritoRepository
 import com.waya.app.data.repository.ItinerarioRepository
 import com.waya.app.data.repository.LugarRepository
-import com.waya.app.data.repository.LugarRepositoryRemoto
 import com.waya.app.data.repository.ResenaRepository
 import com.waya.app.data.repository.SesionRepository
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,6 +17,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 // Estados de la pantalla de detalle (RF-15)
 sealed interface DetalleUiState {
@@ -39,12 +39,14 @@ data class AccionesDetalle(
 
 // Pide al repositorio un lugar por su id y lo expone como estado (RF-02, RF-03).
 // También maneja favorito, reseñas y "agregar a itinerario".
-class DetalleViewModel(
-    private val repositorio: LugarRepository = LugarRepositoryRemoto(),
-    sesion: SesionRepository = Contenedor.sesion,
-    private val favoritos: FavoritoRepository = FavoritoRepository(),
-    private val resenas: ResenaRepository = ResenaRepository(),
-    private val itinerarios: ItinerarioRepository = ItinerarioRepository()
+// Hilt le entrega los 5 repositorios (@Inject constructor); la pantalla no los crea.
+@HiltViewModel
+class DetalleViewModel @Inject constructor(
+    private val repositorio: LugarRepository,
+    sesion: SesionRepository,
+    private val favoritos: FavoritoRepository,
+    private val resenas: ResenaRepository,
+    private val itinerarios: ItinerarioRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<DetalleUiState>(DetalleUiState.Cargando)

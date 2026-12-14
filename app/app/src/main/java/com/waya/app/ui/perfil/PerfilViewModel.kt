@@ -2,7 +2,6 @@ package com.waya.app.ui.perfil
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.waya.app.Contenedor
 import com.waya.app.data.model.Lugar
 import com.waya.app.data.model.Usuario
 import com.waya.app.data.remote.mensajeDeError
@@ -15,6 +14,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 // Lo que el usuario escribe en el formulario de inicio de sesión / registro.
 data class FormularioSesion(
@@ -36,9 +37,10 @@ sealed interface FavoritosUiState {
 }
 
 // Pestaña Perfil: sesión (RF-01) y favoritos (RF-09).
-class PerfilViewModel(
-    private val sesion: SesionRepository = Contenedor.sesion,
-    private val favoritos: FavoritoRepository = FavoritoRepository()
+@HiltViewModel
+class PerfilViewModel @Inject constructor(
+    private val sesion: SesionRepository,
+    private val favoritos: FavoritoRepository
 ) : ViewModel() {
 
     val usuario: StateFlow<Usuario?> = sesion.usuario

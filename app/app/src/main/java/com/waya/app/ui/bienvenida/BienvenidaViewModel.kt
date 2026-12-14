@@ -4,12 +4,13 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.waya.app.data.model.Lugar
 import com.waya.app.data.repository.LugarRepository
-import com.waya.app.data.repository.LugarRepositoryRemoto
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 
 // Los estados posibles de la pantalla (RF-15 del PDF: cargando, vacío, error y éxito)
 sealed interface BienvenidaUiState {
@@ -24,8 +25,9 @@ sealed interface BienvenidaUiState {
 
 // El ViewModel pide los datos al repositorio y guarda el estado de la pantalla.
 // La pantalla solo lee "uiState" y lo dibuja.
-class BienvenidaViewModel(
-    private val repositorio: LugarRepository = LugarRepositoryRemoto()
+@HiltViewModel
+class BienvenidaViewModel @Inject constructor(
+    private val repositorio: LugarRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<BienvenidaUiState>(BienvenidaUiState.Cargando)

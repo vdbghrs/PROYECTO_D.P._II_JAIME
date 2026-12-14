@@ -10,12 +10,16 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import javax.inject.Inject
+import javax.inject.Singleton
 
 // RF-01: iniciar sesión, registrarse y cerrar sesión.
 // Guarda la sesión en DataStore (SesionLocal) y pone el token en ClienteApi.
-class SesionRepository(
+// @Singleton: una sola sesión para toda la app (Hilt la reparte a todos los ViewModel)
+@Singleton
+class SesionRepository @Inject constructor(
     private val local: SesionLocal,
-    private val api: WayaApi = ClienteApi.api
+    private val api: WayaApi
 ) {
     // Usuario con sesión, o null. Todas las pantallas lo observan.
     private val _usuario = MutableStateFlow<Usuario?>(null)

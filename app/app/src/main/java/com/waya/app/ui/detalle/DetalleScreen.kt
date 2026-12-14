@@ -35,7 +35,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.waya.app.data.local.lugaresDePrueba
 import com.waya.app.data.model.Itinerario
 import com.waya.app.data.model.Lugar
@@ -48,7 +48,7 @@ fun DetalleScreen(
     lugarId: Int,
     onVolver: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: DetalleViewModel = viewModel()
+    viewModel: DetalleViewModel = hiltViewModel()
 ) {
     // Se ejecuta al abrir la pantalla y cada vez que cambia el id
     LaunchedEffect(lugarId) { viewModel.cargarLugar(lugarId) }

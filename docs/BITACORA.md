@@ -108,3 +108,7 @@ paso por paso.
 - Como mejora: Hilt, ruta dibujada con Routes API y pantallas de administración dentro de la app (hoy se hacen desde Swagger).
 
 **Práctica para la exposición:** ver `docs/GUIA_EXPOSICION.md`, sección 4.
+
+| Hora | Qué se hizo | Archivos | Commit |
+|---|---|---|---|
+| 21:20 | **Paso 11, Hilt (PDF §9):** inyección de dependencias como en los ejemplos del ingeniero. `@HiltAndroidApp` (WayaAplicacion), `@AndroidEntryPoint` (MainActivity), `@HiltViewModel` en los 7 ViewModel, `@Inject constructor` en los repositorios y el módulo `di/ModuloDatos.kt` (Retrofit, DataStore y `LugarRepository` → remoto). Las pantallas usan `hiltViewModel()`. Se quitó `Contenedor`. Hilt 2.61 + KSP 2.3.15. Además, el botón "Mostrar mi ubicación" se movió arriba a la derecha para no tapar el zoom. **Probado:** compila, 14 pruebas unitarias correctas; en el emulador funcionan login, perfil con favoritos, detalle con reseñas, itinerario, mapa y lista. | `WayaAplicacion.kt`, `MainActivity.kt`, `di/ModuloDatos.kt` (nuevo), `data/repository/*`, 7 ViewModel, 7 Screen, `build.gradle.kts`, `libs.versions.toml`, `docs/ARQUITECTURA.md`, `docs/GUIA_EXPOSICION.md` | (este commit) |

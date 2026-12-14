@@ -2,9 +2,9 @@ package com.waya.app.data.repository
 
 import com.waya.app.data.local.lugaresDePrueba
 import com.waya.app.data.model.Lugar
-import com.waya.app.data.remote.ClienteApi
 import com.waya.app.data.remote.WayaApi
 import retrofit2.HttpException
+import javax.inject.Inject
 
 // El repositorio es la única puerta para pedir lugares.
 // El ViewModel no sabe si los datos vienen de una lista de prueba o del backend.
@@ -20,8 +20,9 @@ interface LugarRepository {
 
 // Implementación que pide los datos al backend con Retrofit (Paso 9b).
 // Es la que usa la app. Si el backend no responde, el ViewModel muestra Error + Reintentar.
-class LugarRepositoryRemoto(
-    private val api: WayaApi = ClienteApi.api
+// Hilt la entrega cuando un ViewModel pide LugarRepository (ver di/ModuloDatos.kt).
+class LugarRepositoryRemoto @Inject constructor(
+    private val api: WayaApi
 ) : LugarRepository {
     override suspend fun obtenerLugares(): List<Lugar> = api.obtenerLugares()
 
