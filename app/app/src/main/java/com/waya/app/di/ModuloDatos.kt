@@ -4,6 +4,7 @@ import android.content.Context
 import com.waya.app.BuildConfig
 import com.waya.app.data.local.SesionLocal
 import com.waya.app.data.remote.ClienteRoutes
+import com.waya.app.data.remote.OsrmApi
 import com.waya.app.data.remote.RoutesApi
 import com.waya.app.data.remote.ClienteApi
 import com.waya.app.data.remote.WayaApi
@@ -38,6 +39,11 @@ object ModuloDatos {
     @Provides
     @Singleton
     fun proveerRoutesApi(@ApplicationContext context: Context): RoutesApi = ClienteRoutes.crear(context)
+
+    // OSRM (OpenStreetMap): ruta sin key, nivel 2
+    @Provides
+    @Singleton
+    fun proveerOsrm(): OsrmApi = OsrmApi.crear()
 
     // La key de Google Maps sale de local.properties (MAPS_API_KEY) gracias al plugin secrets
     @Provides

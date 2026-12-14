@@ -82,6 +82,7 @@ dependencies {
     // Google Maps (Paso 8, RF-05)
     implementation(libs.google.maps.compose)
     implementation(libs.google.play.services.maps)
+    implementation(libs.osmdroid.android)           // OpenStreetMap: mapa sin key (respaldo)
     implementation(libs.google.android.maps.utils)   // PolyUtil: decodifica la línea de la ruta
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))

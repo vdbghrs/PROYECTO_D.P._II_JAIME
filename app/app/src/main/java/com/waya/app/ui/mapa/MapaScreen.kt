@@ -41,6 +41,9 @@ import com.google.maps.android.compose.Marker
 import com.google.maps.android.compose.MarkerState
 import com.google.maps.android.compose.rememberCameraPositionState
 import com.waya.app.data.model.Lugar
+import com.waya.app.ui.comun.MapaOsm
+import com.waya.app.ui.comun.PuntoMapa
+import com.waya.app.ui.comun.usarGoogleMaps
 
 // Centro inicial del mapa: entre Puno, Juliaca y Juli, para que se vean casi todos los lugares.
 private val CENTRO_PUNO = LatLng(-15.6, -69.9)
@@ -132,8 +135,49 @@ fun MapaDeLugares(
         negado = !conPermiso
     }
 
+    // Solo para OpenStreetMap: lugar tocado y botón "centrar en mí"
+    var elegido by remember { mutableStateOf<Lugar?>(null) }
+    var centrar by remember { mutableStateOf(0) }
+
     Box(modifier.fillMaxSize()) {
-        GoogleMap(
+        if (!usarGoogleMaps) {
+            // Sin key de Google: mapa de OpenStreetMap (gratis, sin key)
+            MapaOsm(
+                puntos = lugares.map { lugar ->
+                    PuntoMapa(
+                        posicion = LatLng(lugar.latitud, lugar.longitud),
+                        titulo = lugar.nombre,
+                        onClick = { elegido = lugar }
+                    )
+                },
+                centro = CENTRO_PUNO,
+                zoom = ZOOM_INICIAL.toDouble(),
+                mostrarMiUbicacion = conPermiso,
+                centrarEnMi = centrar,
+                modifier = Modifier.fillMaxSize()
+            )
+            if (conPermiso) {
+                ExtendedFloatingActionButton(
+                    onClick = { centrar++ },
+                    icon = { Icon(Icons.Filled.LocationOn, contentDescription = null) },
+                    text = { Text("Centrar en mí") },
+                    modifier = Modifier.align(Alignment.TopEnd).padding(16.dp)
+                )
+            }
+            // Tarjeta del lugar tocado: nombre y botón para abrir su ficha
+            elegido?.let { lugar ->
+                Card(Modifier.align(Alignment.BottomCenter).padding(16.dp)) {
+                    Column(Modifier.padding(16.dp)) {
+                        Text(lugar.nombre, style = MaterialTheme.typography.titleMedium)
+                        Text("${lugar.categoria} · ${lugar.distrito}", style = MaterialTheme.typography.bodySmall)
+                        Row(Modifier.align(Alignment.End)) {
+                            TextButton(onClick = { elegido = null }) { Text("Cerrar") }
+                            Button(onClick = { onLugarClick(lugar.id) }) { Text("Ver ficha") }
+                        }
+                    }
+                }
+            }
+        } else GoogleMap(
             modifier = Modifier.fillMaxSize(),
             cameraPositionState = camara,
             // Con permiso: punto azul y botón de Google para centrar en mi posición

@@ -14,7 +14,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import retrofit2.HttpException
 import javax.inject.Inject
 
 // Estado de la pantalla de la ruta (RF-08 y módulo 4: mapa y rutas)
@@ -56,13 +55,6 @@ class RutaItinerarioViewModel @Inject constructor(
 
     fun calcular() {
         val lugares = _uiState.value.itinerario?.lugares ?: return
-        if (!rutas.tieneKey) {
-            _uiState.update {
-                it.copy(error = "Falta la key de Google Maps (MAPS_API_KEY en local.properties). " +
-                    "Mientras tanto usa \"Ver en Google Maps\".")
-            }
-            return
-        }
         if (lugares.size < 2) {
             _uiState.update { it.copy(error = "Agrega al menos 2 lugares para calcular la ruta.") }
             return
@@ -95,10 +87,10 @@ class RutaItinerarioViewModel @Inject constructor(
 
     fun avisoMostrado() = _uiState.update { it.copy(aviso = null) }
 
-    private fun errorDeGoogle(e: Exception): String = when {
-        e is HttpException && (e.code() == 400 || e.code() == 403) ->
-            "Google rechazó la key. Revisa que tenga habilitada \"Routes API\" y la facturación activa."
-        e is IllegalStateException || e is IllegalArgumentException -> e.message ?: "No se encontró una ruta"
+    // El repositorio siempre tiene un plan C (cálculo en el teléfono), así que aquí
+    // solo llega un error si faltan lugares o algo inesperado.
+    private fun errorDeGoogle(e: Exception): String = when (e) {
+        is IllegalArgumentException -> e.message ?: "Agrega al menos 2 lugares"
         else -> mensajeDeError(e, "No se pudo calcular la ruta")
     }
 }

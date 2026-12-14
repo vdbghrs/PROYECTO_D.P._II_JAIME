@@ -38,9 +38,17 @@ import com.google.maps.android.compose.Marker
 import com.google.maps.android.compose.Polyline
 import com.google.maps.android.compose.rememberCameraPositionState
 import com.google.maps.android.compose.rememberUpdatedMarkerState
+import com.waya.app.ui.comun.MapaOsm
+import com.waya.app.ui.comun.PuntoMapa
+import com.waya.app.ui.comun.usarGoogleMaps
 import java.util.Locale
 
-// Ruta óptima del itinerario dibujada en el mapa (Routes API), como el ejemplo del ingeniero.
+// Ruta óptima del itinerario dibujada en el mapa.
+// Mapa: Google (con key) u OpenStreetMap (sin key). Ruta: Google, OSRM o cálculo en el teléfono.
+private const val VERDE = 0xFF2E7D32.toInt()
+private const val ROJO = 0xFFC62828.toInt()
+private const val AZUL = 0xFF1A73E8.toInt()
+
 @Composable
 fun RutaItinerarioScreen(
     itinerarioId: Int,
@@ -80,7 +88,23 @@ fun RutaItinerarioScreen(
     }
 
     Box(modifier.fillMaxSize()) {
-        GoogleMap(modifier = Modifier.fillMaxSize(), cameraPositionState = camara) {
+        if (!usarGoogleMaps) {
+            MapaOsm(
+                puntos = lugares.mapIndexed { i, lugar ->
+                    PuntoMapa(
+                        posicion = LatLng(lugar.latitud, lugar.longitud),
+                        titulo = "${i + 1}. ${lugar.nombre}",
+                        numero = i + 1,
+                        color = when (i) { 0 -> VERDE; lugares.lastIndex -> ROJO; else -> AZUL }
+                    )
+                },
+                centro = inicio,
+                zoom = 11.0,
+                linea = estado.ruta?.puntos.orEmpty(),
+                lineaRecta = estado.ruta?.fuente?.porCalles == false,
+                modifier = Modifier.fillMaxSize()
+            )
+        } else GoogleMap(modifier = Modifier.fillMaxSize(), cameraPositionState = camara) {
             lugares.forEachIndexed { i, lugar ->
                 val color = when (i) {
                     0 -> BitmapDescriptorFactory.HUE_GREEN            // salida
@@ -110,10 +134,13 @@ fun RutaItinerarioScreen(
                 )
                 estado.ruta?.let { ruta ->
                     Text(
-                        "Distancia: %.1f km · Tiempo en auto: %s".format(Locale.US, ruta.distanciaKm, ruta.duracion),
+                        if (ruta.fuente.porCalles)
+                            "Distancia: %.1f km · Tiempo en auto: %s".format(Locale.US, ruta.distanciaKm, ruta.duracion)
+                        else "Distancia en línea recta: %.1f km".format(Locale.US, ruta.distanciaKm),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.primary
                     )
+                    Text("Ruta: ${ruta.fuente.texto}", style = MaterialTheme.typography.labelSmall)
                 }
                 estado.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
 
