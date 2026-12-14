@@ -1,0 +1,83 @@
+openapi: 3.0.3
+info:
+  title: Waya (ExplorePuno) - API
+  description: >
+    API REST de la app Waya: lugares turísticos de Puno (atractivos y negocios).
+    Los datos son de referencia y se deben verificar en el lugar.
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:3000/api
+
+tags:
+  - name: Lugares
+
+components:
+  schemas:
+    Lugar:
+      type: object
+      properties:
+        id: { type: integer, example: 1 }
+        nombre: { type: string, example: Islas Flotantes de los Uros }
+        tipo: { type: string, enum: [ATRACTIVO, NEGOCIO], example: ATRACTIVO }
+        descripcion: { type: string, example: Islas hechas de totora sobre el lago Titicaca. }
+        categoria: { type: string, example: Naturaleza }
+        distrito: { type: string, example: Puno }
+        latitud: { type: number, example: -15.82 }
+        longitud: { type: number, example: -69.97 }
+        calificacion: { type: number, example: 4.6 }
+        recomendaciones: { type: string, nullable: true, description: Solo atractivos }
+        direccion: { type: string, nullable: true, description: Solo negocios }
+        horario: { type: string, nullable: true, description: Solo negocios }
+        telefono: { type: string, nullable: true, description: Solo negocios }
+        ultimaActualizacion: { type: string, example: 01/12/2026 }
+        esDatoDeReferencia: { type: boolean, example: true }
+    Error:
+      type: object
+      properties:
+        error: { type: string, example: Lugar no encontrado }
+
+paths:
+  /lugares:
+    get:
+      tags: [Lugares]
+      summary: Lista todos los lugares
+      responses:
+        '200':
+          description: Lista de lugares
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Lugar' }
+        '500':
+          description: Error del servidor
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /lugares/{id}:
+    get:
+      tags: [Lugares]
+      summary: Obtiene un lugar por su id
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer, example: 1 }
+      responses:
+        '200':
+          description: El lugar
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Lugar' }
+        '400':
+          description: Id inválido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '404':
+          description: No existe un lugar con ese id
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
