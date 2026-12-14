@@ -58,8 +58,11 @@ com.waya.app
     ├── detalle/
     │   ├── DetalleScreen.kt     ← ficha completa de un lugar (RF-02, RF-03)
     │   └── DetalleViewModel.kt
+    ├── mapa/
+    │   ├── MapaScreen.kt        ← mapa de Google con un marcador por lugar (RF-05)
+    │   └── MapaViewModel.kt     ← pide los lugares al repositorio (MapaUiState)
     ├── proximamente/
-    │   └── ProximamenteScreen.kt ← pantalla temporal de Mapa, Itinerarios y Perfil
+    │   └── ProximamenteScreen.kt ← pantalla temporal de Itinerarios y Perfil
     └── theme/                   ← colores, letras y estilos comunes
         ├── FormaGlobo.kt        ← forma de globo y BotonGlobo ("Volver a la lista")
         └── FondoFoto.kt         ← fondo con foto de los Uros (bienvenida)
@@ -77,6 +80,18 @@ res/drawable-nodpi/fondo_puno.jpg ← foto de los Uros: W. Bulach, Wikimedia Com
 - Por ahora se filtra en el celular sobre la lista ya cargada.
 - Pruebas: `app/app/src/test/java/com/waya/app/FiltrosLugaresTest.kt`.
 
+## Mapa (RF-05), igual que el ejemplo del ingeniero
+
+Basado en el ejemplo `github.com/mighel15/Sample_Maps_Routes` que mandó el Ing. Aceituno (13/12/2026).
+
+- Librerías: `maps-compose` y `play-services-maps`. El ejemplo usa Kotlin 2.4.20 y Java 17, y Waya también.
+- La **key de Google Maps** va en `app/local.properties` como `MAPS_API_KEY=tu_key`. Ese archivo
+  **no se sube a GitHub**. El plugin `secrets-gradle-plugin` la lee y la pone en el `AndroidManifest.xml`.
+- Si alguien no tiene key, se usa `app/local.defaults.properties` (`DEFAULT_API_KEY`): la app
+  compila igual, pero el mapa sale en gris.
+- La key se crea en Google Cloud con **Maps SDK for Android** y **Routes API** activadas.
+- `Mapa → toca un marcador → toca su nombre → Detalle`.
+
 ## Navegación (RNF-01: navegación consistente)
 
 Se usa **Navigation Compose**. Cada pantalla tiene una ruta (`Rutas.kt`) y `WayaApp.kt` decide
@@ -85,7 +100,7 @@ qué pantalla se dibuja en cada ruta. La barra inferior tiene 4 pestañas:
 | Pestaña | Contenido | Módulo del PDF |
 |---|---|---|
 | Inicio | Bienvenida → Lista de lugares → Detalle | Módulos 2 y 3 (RF-02, RF-03) |
-| Mapa | Próximamente | Módulo 4 (RF-05) |
+| Mapa | Mapa de Google con los lugares → Detalle | Módulo 4 (RF-05) |
 | Itinerarios | Próximamente | Módulo 5 (RF-07, RF-08) |
 | Perfil | Próximamente | Módulo 1 |
 
@@ -101,7 +116,7 @@ retrocede: detalle → lista → bienvenida.
 | Hilt | Inyección de dependencias | ⏳ Por ahora el ViewModel crea `LugarRepositoryPrueba` como valor por defecto; Hilt lo reemplazará. |
 | Retrofit + OkHttp | Cliente del backend | ⏳ |
 | DataStore | Preferencias y sesión no sensible | ⏳ |
-| GPS / Location Services y mapas | Ubicación con permiso en contexto | ⏳ |
+| GPS / Location Services y mapas | Mapa con los lugares (Maps Compose) | ✅ mapa · ⏳ ubicación del usuario y ruta óptima (Routes API) |
 | Backend propio + OpenAPI | API REST con autenticación y roles | ⏳ |
 | Base de datos | PostgreSQL con migraciones y datos de demostración | ✅ esquema en `db/` |
 

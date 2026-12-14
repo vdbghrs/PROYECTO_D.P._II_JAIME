@@ -21,6 +21,7 @@ import androidx.navigation.navArgument
 import com.waya.app.ui.bienvenida.BienvenidaScreen
 import com.waya.app.ui.detalle.DetalleScreen
 import com.waya.app.ui.lugares.LugaresScreen
+import com.waya.app.ui.mapa.MapaScreen
 import com.waya.app.ui.proximamente.ProximamenteScreen
 
 // Estructura principal de la app: barra inferior + pantalla actual.
@@ -99,8 +100,9 @@ fun WayaNavHost(navController: NavHostController, modifier: Modifier = Modifier)
             )
         }
 
+        // Módulo 4 (RF-05): mapa con los lugares. Al tocar uno se abre su detalle.
         composable(Rutas.MAPA) {
-            ProximamenteScreen("Mapa", "Aquí verás los lugares de Puno en el mapa y tu ubicación, si das permiso.")
+            MapaScreen(onLugarClick = { id -> navController.navigate(Rutas.detalle(id)) })
         }
 
         composable(Rutas.ITINERARIOS) {
