@@ -95,7 +95,13 @@ paths:
   /lugares:
     get:
       tags: [Lugares]
-      summary: Lista todos los lugares
+      summary: Lista todos los lugares (o una página)
+      description: >
+        Sin parámetros devuelve un arreglo con todos los lugares. Con pagina y/o limite
+        devuelve { pagina, limite, total, lugares } (RNF-03).
+      parameters:
+        - { name: pagina, in: query, required: false, schema: { type: integer, minimum: 1, example: 1 } }
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 50, example: 5 } }
       responses:
         '200':
           description: Lista de lugares
@@ -152,6 +158,8 @@ paths:
                 horario: { type: string, example: 'Lun a sáb, 12:00 a 21:00' }
                 telefono: { type: string }
                 recomendaciones: { type: string }
+                nombre: { type: string, description: Solo administrador }
+                categoria: { type: string, description: Solo administrador }
       responses:
         '200': { description: Lugar actualizado }
         '400': { description: Datos inválidos }
@@ -279,6 +287,34 @@ paths:
       security: [{ bearerAuth: [] }]
       responses:
         '200': { description: Perfil }
+        '401': { description: Sin sesión }
+
+  /auth/password:
+    put:
+      tags: [Sesión]
+      summary: Cambia la contraseña del usuario de la sesión
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                actual: { type: string, example: Demo1234 }
+                nueva: { type: string, example: NuevaClave1 }
+      responses:
+        '200': { description: Contraseña actualizada }
+        '400': { description: La nueva es muy corta }
+        '401': { description: La contraseña actual no es correcta }
+
+  /auth/negocios:
+    get:
+      tags: [Sesión]
+      summary: Negocios que el usuario puede editar (responsable o administrador)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: 'Lista de { id, nombre }' }
         '401': { description: Sin sesión }
 
   /favoritos:
@@ -474,3 +510,23 @@ paths:
       responses:
         '200': { description: Rol cambiado }
         '403': { description: No es administrador }
+
+  /admin/usuarios/{id}/password:
+    put:
+      tags: [Administración]
+      summary: Restablece la contraseña de un usuario (recuperación, solo administrador)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nueva: { type: string, example: Temporal123 }
+      responses:
+        '200': { description: Contraseña restablecida }
+        '403': { description: No es administrador }
+        '404': { description: Usuario no encontrado }

@@ -22,11 +22,27 @@ const COLUMNAS = `
   es_dato_de_referencia  AS "esDatoDeReferencia"
 `;
 
-// GET /api/lugares  → todos los lugares
+// GET /api/lugares                     → todos los lugares (lo que usa la app)
+// GET /api/lugares?pagina=1&limite=10   → una página (RNF-03: listas paginadas)
+//     responde { pagina, limite, total, lugares: [...] }
 async function listar(req, res) {
   try {
-    const { rows } = await pool.query(`SELECT ${COLUMNAS} FROM lugares ORDER BY id`);
-    res.json(rows);
+    const { pagina, limite } = req.query;
+    if (pagina === undefined && limite === undefined) {
+      const { rows } = await pool.query(`SELECT ${COLUMNAS} FROM lugares ORDER BY id`);
+      return res.json(rows);
+    }
+    const p = idValido(pagina === undefined ? 1 : pagina);
+    const l = idValido(limite === undefined ? 10 : limite);
+    if (!p || !l || l > 50) {
+      return res.status(400).json({ error: 'pagina debe ser >= 1 y limite entre 1 y 50' });
+    }
+    const { rows: [{ total }] } = await pool.query('SELECT COUNT(*)::int AS total FROM lugares');
+    const { rows } = await pool.query(
+      `SELECT ${COLUMNAS} FROM lugares ORDER BY id LIMIT $1 OFFSET $2`,
+      [l, (p - 1) * l]
+    );
+    res.json({ pagina: p, limite: l, total, lugares: rows });
   } catch (err) {
     console.error('Error en listar lugares:', err);
     res.status(500).json({ error: 'No se pudieron obtener los lugares' });
@@ -57,13 +73,21 @@ async function obtener(req, res) {
 // Actualiza los datos de un lugar. Puede hacerlo el administrador, o el responsable
 // solo si ese negocio está asignado a él (tabla lugar_responsables).
 // Se cambian solo los campos que se envían.
+// El administrador, además, mantiene el catálogo: puede cambiar nombre y categoría.
 const CAMPOS_EDITABLES = ['descripcion', 'direccion', 'horario', 'telefono', 'recomendaciones'];
+const CAMPOS_SOLO_ADMIN = ['nombre', 'categoria'];
 
 async function actualizar(req, res) {
   const id = idValido(req.params.id);
   if (!id) return res.status(400).json({ error: 'El id debe ser un número entero positivo' });
 
-  const cambios = CAMPOS_EDITABLES.filter((campo) => req.body && req.body[campo] !== undefined);
+  const esAdmin = req.usuario.rol === 'administrator';
+  const pedidosAdmin = CAMPOS_SOLO_ADMIN.filter((campo) => req.body && req.body[campo] !== undefined);
+  if (pedidosAdmin.length > 0 && !esAdmin) {
+    return res.status(403).json({ error: 'Solo el administrador cambia el nombre o la categoría' });
+  }
+  const cambios = [...CAMPOS_EDITABLES, ...CAMPOS_SOLO_ADMIN]
+    .filter((campo) => req.body && req.body[campo] !== undefined);
   if (cambios.length === 0) {
     return res.status(400).json({ error: `Envía al menos uno de: ${CAMPOS_EDITABLES.join(', ')}` });
   }
@@ -74,7 +98,7 @@ async function actualizar(req, res) {
   }
 
   try {
-    if (req.usuario.rol !== 'administrator') {
+    if (!esAdmin) {
       const { rowCount } = await pool.query(
         'SELECT 1 FROM lugar_responsables WHERE user_id = $1 AND lugar_id = $2',
         [req.usuario.id, id]

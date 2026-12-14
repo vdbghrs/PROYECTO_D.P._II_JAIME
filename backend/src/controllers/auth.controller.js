@@ -105,4 +105,43 @@ async function perfil(req, res) {
   }
 }
 
-module.exports = { registro, login, perfil, rolDe };
+// PUT /api/auth/password  { actual, nueva }  → el usuario cambia su contraseña
+async function cambiarPassword(req, res) {
+  const { actual, nueva } = req.body || {};
+  if (typeof actual !== 'string' || typeof nueva !== 'string' || nueva.length < 6) {
+    return res.status(400).json({ error: 'La nueva contraseña debe tener al menos 6 caracteres' });
+  }
+  try {
+    const { rows } = await pool.query('SELECT password_hash FROM users WHERE id = $1', [req.usuario.id]);
+    if (rows.length === 0 || !(await bcrypt.compare(actual, rows[0].password_hash))) {
+      return res.status(401).json({ error: 'La contraseña actual no es correcta' });
+    }
+    await pool.query('UPDATE users SET password_hash = $1 WHERE id = $2', [
+      await bcrypt.hash(nueva, 10), req.usuario.id
+    ]);
+    res.json({ mensaje: 'Contraseña actualizada' });
+  } catch (err) {
+    console.error('Error en cambiar contraseña:', err);
+    res.status(500).json({ error: 'No se pudo cambiar la contraseña' });
+  }
+}
+
+// GET /api/auth/negocios  → negocios que el usuario de la sesión puede editar (RF-13).
+// El administrador puede editar todos.
+async function misNegocios(req, res) {
+  try {
+    const { rows } = req.usuario.rol === 'administrator'
+      ? await pool.query('SELECT id, nombre FROM lugares ORDER BY id')
+      : await pool.query(
+        `SELECT l.id, l.nombre FROM lugar_responsables lr JOIN lugares l ON l.id = lr.lugar_id
+         WHERE lr.user_id = $1 ORDER BY l.id`,
+        [req.usuario.id]
+      );
+    res.json(rows);
+  } catch (err) {
+    console.error('Error en mis negocios:', err);
+    res.status(500).json({ error: 'No se pudieron obtener tus negocios' });
+  }
+}
+
+module.exports = { registro, login, perfil, cambiarPassword, misNegocios, rolDe };

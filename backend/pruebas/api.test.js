@@ -196,3 +196,51 @@ test('RF-13 / RF-14: responsable edita solo su negocio; admin gestiona usuarios'
   assert.strictEqual(usuarios.status, 200);
   assert.ok(usuarios.datos.length >= 3);
 });
+
+test('RNF-03: lugares paginados', async () => {
+  const p1 = await pedir('GET', '/lugares?pagina=1&limite=5');
+  assert.strictEqual(p1.status, 200);
+  assert.strictEqual(p1.datos.lugares.length, 5);
+  assert.ok(p1.datos.total >= 15);
+  const p2 = await pedir('GET', '/lugares?pagina=2&limite=5');
+  assert.notStrictEqual(p2.datos.lugares[0].id, p1.datos.lugares[0].id);
+  assert.strictEqual((await pedir('GET', '/lugares?limite=500')).status, 400);
+});
+
+test('RF-01: cambiar contraseña y recuperación por el administrador', async () => {
+  const email = `prueba_clave_${Date.now()}@waya.pe`;
+  const reg = await pedir('POST', '/auth/registro', {
+    cuerpo: { nombre: 'Prueba Clave', email, password: 'secreto1' }
+  });
+  const token = reg.datos.token;
+  const mala = await pedir('PUT', '/auth/password', { token, cuerpo: { actual: 'otra', nueva: 'secreto2' } });
+  assert.strictEqual(mala.status, 401);
+  const bien = await pedir('PUT', '/auth/password', { token, cuerpo: { actual: 'secreto1', nueva: 'secreto2' } });
+  assert.strictEqual(bien.status, 200);
+  assert.strictEqual((await pedir('POST', '/auth/login', { cuerpo: { email, password: 'secreto2' } })).status, 200);
+
+  // El turista no puede restablecer contraseñas; el administrador sí
+  const turista = await entrar('turista@waya.pe');
+  const ruta = `/admin/usuarios/${reg.datos.usuario.id}/password`;
+  assert.strictEqual((await pedir('PUT', ruta, { token: turista, cuerpo: { nueva: 'temporal1' } })).status, 403);
+  const admin = await entrar('admin@waya.pe');
+  assert.strictEqual((await pedir('PUT', ruta, { token: admin, cuerpo: { nueva: 'temporal1' } })).status, 200);
+  assert.strictEqual((await pedir('POST', '/auth/login', { cuerpo: { email, password: 'temporal1' } })).status, 200);
+});
+
+test('RF-13 / RF-14: mis negocios y catálogo solo para el administrador', async () => {
+  const negocio = await entrar('negocio@waya.pe');
+  const mios = await pedir('GET', '/auth/negocios', { token: negocio });
+  assert.deepStrictEqual(mios.datos.map((n) => n.id), [6]);
+  const turista = await entrar('turista@waya.pe');
+  assert.strictEqual((await pedir('GET', '/auth/negocios', { token: turista })).datos.length, 0);
+
+  // El responsable no puede cambiar la categoría; el administrador sí
+  const intento = await pedir('PUT', '/lugares/6', { token: negocio, cuerpo: { categoria: 'Otra' } });
+  assert.strictEqual(intento.status, 403);
+  const admin = await entrar('admin@waya.pe');
+  const antes = (await pedir('GET', '/lugares/6')).datos.categoria;
+  const cambio = await pedir('PUT', '/lugares/6', { token: admin, cuerpo: { categoria: 'Prueba' } });
+  assert.strictEqual(cambio.datos.categoria, 'Prueba');
+  await pedir('PUT', '/lugares/6', { token: admin, cuerpo: { categoria: antes } });
+});

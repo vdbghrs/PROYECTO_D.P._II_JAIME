@@ -1,3 +1,4 @@
+const bcrypt = require('bcryptjs');
 const pool = require('../config/db');
 const { rolDe } = require('./auth.controller');
 
@@ -52,4 +53,24 @@ async function cambiarRol(req, res) {
   }
 }
 
-module.exports = { listarUsuarios, cambiarRol };
+// PUT /api/admin/usuarios/:id/password  { nueva }
+// Recuperación de contraseña: el usuario la pide al administrador, que le asigna una
+// contraseña temporal; luego el usuario la cambia desde su Perfil.
+async function restablecerPassword(req, res) {
+  const { nueva } = req.body || {};
+  if (typeof nueva !== 'string' || nueva.length < 6) {
+    return res.status(400).json({ error: 'La contraseña debe tener al menos 6 caracteres' });
+  }
+  try {
+    const { rowCount } = await pool.query('UPDATE users SET password_hash = $1 WHERE id::text = $2', [
+      await bcrypt.hash(nueva, 10), req.params.id
+    ]);
+    if (rowCount === 0) return res.status(404).json({ error: 'Usuario no encontrado' });
+    res.json({ mensaje: 'Contraseña restablecida' });
+  } catch (err) {
+    console.error('Error en restablecer contraseña:', err);
+    res.status(500).json({ error: 'No se pudo restablecer la contraseña' });
+  }
+}
+
+module.exports = { listarUsuarios, cambiarRol, restablecerPassword };
