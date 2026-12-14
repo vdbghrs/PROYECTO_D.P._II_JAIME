@@ -134,7 +134,7 @@ paso por paso.
 
 | Hora | Qué se hizo | Archivos | Commit |
 |---|---|---|---|
-| 08:32 | **Detalle de redacción en las reseñas (RF-11):** con una sola reseña la ficha decía "1 reseñas"; ahora dice "1 reseña" y, con más, "N reseñas". **Probado:** compila y las 25 pruebas unitarias son correctas. | `ui/detalle/SeccionResenas.kt` | (este commit) |
+| 08:32 | **Detalle de redacción en las reseñas (RF-11):** con una sola reseña la ficha decía "1 reseñas"; ahora dice "1 reseña" y, con más, "N reseñas". **Probado:** compila y las 25 pruebas unitarias son correctas. | `ui/detalle/SeccionResenas.kt` | `402158b` |
 
 **Pendiente:**
 - **Prototipo a mano:** dibujarlo con la plantilla de `docs/prototipo/` y pegar las fotos en la sección 9 del informe.
