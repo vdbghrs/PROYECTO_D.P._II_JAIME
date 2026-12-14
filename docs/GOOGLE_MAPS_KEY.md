@@ -3,8 +3,9 @@
 La key sirve para dos cosas, igual que en el ejemplo del ingeniero (`Sample_Maps_Routes`):
 **Maps SDK for Android** (ver el mapa) y **Routes API** (la "Ruta óptima" del itinerario).
 
-Sin la key el mapa sale en **gris** y la ruta óptima avisa que falta; el resto de la app funciona
-igual y "Ver ruta en Google Maps" sirve como alternativa en la demo.
+**Sin la key la app funciona igual:** usa **OpenStreetMap** para el mapa y **OSRM** para la ruta,
+gratis y sin key. Si tampoco hay internet, calcula el orden de la ruta en el teléfono. La key solo
+cambia el proveedor a Google, como en el ejemplo del ingeniero.
 Google pide registrar una tarjeta (cuenta de facturación), pero **el mapa en Android
 (Maps SDK for Android) no cobra** por cargar el mapa en la app, y Routes API tiene un uso
 gratis cada mes que alcanza de sobra para la demostración. Revisar los precios vigentes en

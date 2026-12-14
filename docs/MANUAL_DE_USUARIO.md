@@ -146,7 +146,11 @@ Para **eliminarlo**, toca el tacho 🗑 y confirma.
    Si propone otro orden para las paradas del medio, toca **Usar este orden** para guardarlo.
 7. **Ver ruta en Google Maps** abre la ruta en la app de Google Maps, pasando por los lugares en ese orden.
 
-> La ruta óptima necesita la key de Google Maps. Sin ella la app lo avisa y puedes usar el paso 7.
+> La ruta se calcula con Google (si la app tiene key), con OpenStreetMap (sin key) o, si no hay
+> internet, en el propio teléfono: en ese caso la línea es **punteada y recta** y solo indica el orden
+> más corto. Debajo del mapa dice quién la calculó.
+
+<img src="manual/20_ruta_optima.jpg" width="200"> <img src="manual/21_ruta_sin_internet.jpg" width="200">
 
 <br clear="right">
 
@@ -166,7 +170,10 @@ Para **eliminarlo**, toca el tacho 🗑 y confirma.
 
 <img src="manual/15_distancia.jpg" width="200">
 
-> El mapa necesita una key de Google Maps. Sin ella sale en gris; el resto de la app funciona igual.
+> Con key de Google Maps se ve el mapa de Google. Sin key se usa **OpenStreetMap**: toca un punto
+> rojo para ver el nombre del lugar y **Ver ficha**; con permiso aparece **Centrar en mí**.
+
+<img src="manual/19_mapa_openstreetmap.jpg" width="200">
 
 ---
 
@@ -216,5 +223,5 @@ Con la cuenta de **administrador** (`admin@waya.pe`):
 |---|---|
 | "No se pudieron cargar los lugares" | El servidor está apagado o no hay conexión. Enciende el backend (`npm start`), ejecuta `adb reverse tcp:3000 tcp:3000` y toca **Reintentar**. |
 | "Tu sesión venció" | Vuelve a iniciar sesión en Perfil (la sesión dura 7 días). |
-| El mapa sale en gris | Falta `MAPS_API_KEY` en `app/local.properties`. |
+| El mapa no carga las calles | Sin internet solo se ven las zonas ya visitadas. Abre el mapa una vez con internet antes de usarlo sin red. |
 | "Ese lugar ya está en el itinerario" | Cada lugar puede estar una sola vez por itinerario. |

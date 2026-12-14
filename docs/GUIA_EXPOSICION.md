@@ -6,7 +6,9 @@
 2. Backend: `cd backend` → `npm start`. Abrir `http://localhost:3000/api-docs` en el navegador.
 3. Emulador encendido → `adb reverse tcp:3000 tcp:3000`.
 4. Android Studio abierto en `app/`, con la app instalada (▶️ Run).
-5. (Si ya tienen la key) `MAPS_API_KEY` en `app/local.properties` para que se vea el mapa.
+5. (Si ya tienen la key) `MAPS_API_KEY` en `app/local.properties` para usar Google. Sin key la app
+   usa OpenStreetMap. **Con internet, abrir antes el Mapa y una ruta** para que las calles de Puno
+   queden guardadas por si falla la red en el aula.
 6. Tener a mano: `turista@waya.pe`, `negocio@waya.pe`, `admin@waya.pe` (contraseña `Demo1234`).
 
 ## 1. Guion de la demo (unos 5 minutos)
@@ -19,7 +21,8 @@
 | 4 | Perfil → login con contraseña mala (mensaje rojo) → login bien | RF-01 |
 | 5 | Abrir Uros → ♥ favorito → Perfil muestra el favorito | RF-09, CA-05 |
 | 6 | Itinerarios → Nuevo → agregar 2 lugares desde la ficha → ▲▼ cambiar orden → cerrar la app y volver a abrir: el orden sigue | RF-07, RF-08, CA-04 |
-| 6b | En el itinerario → **Ruta óptima en el mapa**: línea azul, distancia y tiempo (Routes API, como el ejemplo del ingeniero). Sin key: mostrar el aviso y "Ver en Google Maps" | RF-08, módulo 4 |
+| 6b | Itinerario con 3 o más lugares en mal orden → **Ruta óptima en el mapa**: línea azul por las calles, distancia, tiempo y quién la calculó → **Usar este orden** | RF-08, módulo 4 |
+| 6c | (Si preguntan por fallas) apagar el wifi del teléfono → **Ruta óptima**: línea punteada calculada en el teléfono. La app nunca se queda sin respuesta | RNF-06 |
 | 7 | Reseña de 5★ → cambia el promedio; reseña sin estrellas → mensaje de error | RF-10, RF-11, CA-06 |
 | 8 | Mapa → Mostrar mi ubicación → explicar → "No permitir" → aviso, el mapa sigue | RF-05, RF-06, CA-03 |
 | 9 | Apagar el backend (Ctrl+C) → Reintentar → error sin cerrarse → encender → Reintentar | RF-15, CA-09 |
@@ -79,9 +82,18 @@ Google devuelve la línea codificada, que `PolyUtil.decode()` convierte en punto
 `Polyline`. También devuelve el nuevo orden de las paradas, y "Usar este orden" lo guarda en el
 itinerario. La key se lee de `local.properties` (`MAPS_API_KEY`) y nunca se sube a GitHub.
 
-**¿Qué pasa si no hay key o falla Google?**
-La pantalla muestra un mensaje claro y el botón "Ver en Google Maps" como alternativa. Si Google
-rechaza la key, dice que se revise la Routes API y la facturación. La app no se cierra (RNF-06).
+**¿Qué pasa si no hay key o falla Google? (3 niveles)**
+El PDF dice "SDK o proveedor de mapas elegido por el equipo; documentar clave, límites y
+alternativa de demostración". `RutaRepository` prueba en orden:
+1. **Google Routes API** si hay key (como el ejemplo del ingeniero).
+2. **OSRM** (OpenStreetMap): gratis y sin key; servidor público para uso ligero.
+3. **En el teléfono**, sin internet: prueba todos los órdenes de las paradas (`ordenOptimoLocal`) con
+   la fórmula de Haversine y dibuja líneas rectas punteadas.
+El mapa también: Google con key, **OpenStreetMap (osmdroid)** sin key (`ui/comun/MapaOsm.kt`).
+Debajo de la ruta se muestra quién la calculó. Así la demo nunca falla (RNF-06).
+
+**¿Se envía la ubicación del usuario a OSRM?**
+No. Solo se envían las coordenadas de los lugares turísticos del itinerario (RNF-05).
 
 **¿Qué es Hilt y cómo lo usan?**
 Inyección de dependencias: Hilt crea los objetos y se los entrega a quien los necesita.

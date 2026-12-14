@@ -87,6 +87,7 @@ com.waya.app
 │   ├── remote/
 │   │   ├── WayaApi.kt           ← todos los endpoints del backend
 │   │   ├── RoutesApi.kt + ClienteRoutes.kt ← Routes API de Google (otro Retrofit)
+│   │   ├── OsrmApi.kt           ← ruta con OpenStreetMap (OSRM), sin key
 │   │   ├── ClienteApi.kt        ← Retrofit + interceptor que agrega el token
 │   │   └── Errores.kt           ← convierte errores de red en mensajes claros
 │   └── repository/
@@ -103,6 +104,7 @@ com.waya.app
     │   └── WayaApp.kt           ← barra inferior + NavHost (qué pantalla va en cada ruta)
     ├── comun/
     │   ├── Validaciones.kt      ← validaciones de formularios (RNF-09)
+    │   ├── MapaOsm.kt           ← mapa de OpenStreetMap (osmdroid) cuando no hay key de Google
     │   └── Distancia.kt         ← distancia al lugar (Haversine) con la ubicación del teléfono
     ├── bienvenida/
     │   ├── BienvenidaScreen.kt  ← incluye "Recomendados para ti" (RF-12)
@@ -175,10 +177,16 @@ res/drawable-nodpi/fondo_puno.jpg ← foto de los Uros: W. Bulach, Wikimedia Com
 - La key es la misma `MAPS_API_KEY`; Hilt la entrega con `@Named("mapsKey")` desde `BuildConfig`.
 - `ClienteRoutes.kt` envía `X-Android-Package` y `X-Android-Cert` (SHA-1), para que funcione con
   una key restringida a la app.
-- Sin key, la pantalla lo avisa y ofrece **"Ver en Google Maps"**, que arma un enlace
-  (`enlaceRuta()`) y deja que la app de Google Maps calcule el camino (alternativa de demostración).
-- Las funciones `textoDuracion()`, `ordenarSegunGoogle()` y `keyConfigurada()` se prueban en
-  `RutaOptimaTest`.
+- **Tres niveles** para que nunca falle (`RutaRepository.rutaOptima()`):
+  1. Google Routes API, si hay key.
+  2. **OSRM** (`OsrmApi.kt`, servicio `trip` de OpenStreetMap): gratis, sin key; devuelve la línea
+     en el mismo formato que Google, la distancia, el tiempo y el orden (`waypoint_index`).
+  3. **En el teléfono** (sin internet): `ordenOptimoLocal()` prueba todos los órdenes de las paradas
+     del medio (hasta 8) con Haversine y se queda con el más corto; se dibuja con línea punteada.
+  La pantalla muestra quién calculó la ruta (`FuenteRuta`).
+- "Ver en Google Maps" (`enlaceRuta()`) sigue como alternativa extra.
+- `textoDuracion()`, `ordenarSegunGoogle()`, `ordenarSegunOsrm()`, `ordenOptimoLocal()` y
+  `keyConfigurada()` se prueban en `RutaOptimaTest`.
 
 ## Mapa (RF-05), igual que el ejemplo del ingeniero
 
@@ -187,8 +195,9 @@ Basado en el ejemplo `github.com/mighel15/Sample_Maps_Routes` que mandó el Ing.
 - Librerías: `maps-compose` y `play-services-maps`. El ejemplo usa Kotlin 2.4.20 y Java 17, y Waya también.
 - La **key de Google Maps** va en `app/local.properties` como `MAPS_API_KEY=tu_key`. Ese archivo
   **no se sube a GitHub**. El plugin `secrets-gradle-plugin` la lee y la pone en el `AndroidManifest.xml`.
-- Si alguien no tiene key, se usa `app/local.defaults.properties` (`DEFAULT_API_KEY`): la app
-  compila igual, pero el mapa sale en gris.
+- Si alguien no tiene key, se usa `app/local.defaults.properties` (`DEFAULT_API_KEY`) y la app
+  muestra **OpenStreetMap** con osmdroid (`ui/comun/MapaOsm.kt`, `usarGoogleMaps`): marcadores,
+  "mi ubicación" con permiso y la ruta. Los mapas vistos quedan guardados para usarlos sin red.
 - La key se crea en Google Cloud con **Maps SDK for Android** y **Routes API** activadas.
 - `Mapa → toca un marcador → toca su nombre → Detalle`.
 
@@ -222,8 +231,8 @@ retrocede: detalle → lista → bienvenida.
 
 ## Pendiente respecto al PDF
 
-- **Key de Google Maps**: Google exige activar la facturación (prepago) para habilitar el mapa
-  y la Routes API; sin la key el mapa se ve gris, la ruta óptima avisa que falta y el resto funciona.
+- **Key de Google Maps**: Google exige activar la facturación (prepago). Mientras no esté, la app
+  usa OpenStreetMap y OSRM, que no necesitan key.
 - **Paginación en la app**: la API ya pagina (`?pagina=&limite=`); la app pide todo porque son 15.
 - **Categorías como tabla propia**: hoy la categoría es un texto del lugar que el administrador edita.
 

@@ -50,9 +50,9 @@ npm test                  # (en otra terminal) 8 pruebas de la API
 **3. App**
 
 1. Abrir la carpeta `app/` en Android Studio.
-2. (Opcional, para ver el mapa) en `app/local.properties` agregar `MAPS_API_KEY=tu_key`.
-   La key se crea en Google Cloud con *Maps SDK for Android* y *Routes API*. Sin key todo funciona,
-   pero el mapa sale en gris.
+2. (Opcional) en `app/local.properties` agregar `MAPS_API_KEY=tu_key` para usar Google Maps.
+   La key se crea en Google Cloud con *Maps SDK for Android* y *Routes API*. **Sin key la app usa
+   OpenStreetMap** (mapa y ruta gratis, sin key), así que todo funciona igual.
 3. Encender el emulador y, **cada vez que se enciende**, ejecutar:
    `adb reverse tcp:3000 tcp:3000` (conecta `localhost:3000` del emulador con la computadora).
 4. Botón ▶️ Run.
