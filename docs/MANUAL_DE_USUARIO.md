@@ -16,7 +16,7 @@ La barra inferior tiene 4 pestañas:
 | **Inicio** | Bienvenida, recomendados y la lista de lugares | No |
 | **Mapa** | Ver los lugares en el mapa y tu ubicación | No |
 | **Itinerarios** | Planificar tus visitas por día y en orden | Sí |
-| **Perfil** | Iniciar sesión, crear cuenta y ver tus favoritos | — |
+| **Perfil** | Iniciar sesión, crear cuenta, favoritos, cambiar contraseña y, según tu rol, tus negocios o la administración | — |
 
 ---
 
@@ -156,12 +156,56 @@ Para **eliminarlo**, toca el tacho 🗑 y confirma.
 - Si **no permites**: verás un aviso, y el mapa sigue funcionando sin tu posición.
   Para activarla después: *Ajustes → Apps → Waya → Permisos → Ubicación*.
 - Waya **no guarda ni envía** tu ubicación.
+- Con el permiso dado, la ficha de cada lugar muestra **a qué distancia estás** ("A 19.1 km de ti").
+  Se calcula en tu teléfono.
+
+<img src="manual/15_distancia.jpg" width="200">
 
 > El mapa necesita una key de Google Maps. Sin ella sale en gris; el resto de la app funciona igual.
 
 ---
 
-## 10. Problemas frecuentes
+## 10. Cambiar tu contraseña
+
+En **Perfil → Cambiar contraseña** escribe la actual y dos veces la nueva (mínimo 6 caracteres).
+
+**¿Olvidaste tu contraseña?** Pídesela al administrador: él te asigna una **contraseña temporal**
+y luego tú la cambias aquí.
+
+<img src="manual/18_cambiar_password.jpg" width="200">
+
+---
+
+## 11. Responsable de negocio
+
+Si tu cuenta es de **responsable de negocio** (cuenta de prueba `negocio@waya.pe`):
+
+1. En **Perfil** aparece **Mis negocios**. Toca tu negocio.
+2. En su ficha aparece **Editar datos del lugar**. Puedes cambiar descripción, dirección, horario y
+   teléfono, y luego tocar **Guardar**.
+3. En los lugares que no son tuyos ese botón no aparece. Aunque alguien intentara hacerlo por la API,
+   el servidor lo rechaza.
+
+<img src="manual/13_mis_negocios.jpg" width="200"> <img src="manual/14_editar_negocio.jpg" width="200">
+
+---
+
+## 12. Administrador
+
+Con la cuenta de **administrador** (`admin@waya.pe`):
+
+- **Perfil → Administrar usuarios**: cambia el rol de cada cuenta (Turista, Responsable o Admin) o
+  asígnale una **contraseña temporal** con **Restablecer contraseña**.
+- En la ficha de **cualquier** lugar: **Editar datos del lugar**, que también permite cambiar el
+  nombre y la categoría.
+- En las reseñas: **Ocultar reseña** o **Volver a publicar**. Una reseña oculta no cuenta en el
+  promedio y el público no la ve.
+
+<img src="manual/16_admin_usuarios.jpg" width="200"> <img src="manual/17_moderar_resena.jpg" width="200">
+
+---
+
+## 13. Problemas frecuentes
 
 | Problema | Solución |
 |---|---|

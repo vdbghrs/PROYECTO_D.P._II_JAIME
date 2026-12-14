@@ -77,11 +77,10 @@ Cada pantalla tiene un `UiState` con los cuatro estados que pide el PDF:
 ```
 com.waya.app
 ├── MainActivity.kt              ← solo aplica el tema y abre WayaApp
-├── data
 ├── WayaAplicacion.kt            ← @HiltAndroidApp: enciende Hilt y restaura la sesión
 ├── di/ModuloDatos.kt            ← módulo de Hilt: cómo crear Retrofit, DataStore y el repositorio
 ├── data
-│   ├── model/                   ← Lugar, Usuario, Itinerario, Resena
+│   ├── model/                   ← Lugar, Usuario, Itinerario, Resena, Gestion (negocios y admin)
 │   ├── local/
 │   │   ├── LugaresDePrueba.kt
 │   │   └── SesionLocal.kt       ← DataStore: guarda el token y el usuario
@@ -94,12 +93,15 @@ com.waya.app
 │       ├── SesionRepository.kt  ← login, registro, cerrar sesión (RF-01)
 │       ├── FavoritoRepository.kt   (RF-09)
 │       ├── ItinerarioRepository.kt (RF-07, RF-08)
-│       └── ResenaRepository.kt     (RF-10, RF-11)
+│       ├── ResenaRepository.kt     (RF-10, RF-11)
+│       └── GestionRepository.kt    ← responsable, administrador y cambio de contraseña (RF-01, RF-13, RF-14)
 └── ui
     ├── navegacion/
     │   ├── Rutas.kt             ← dirección de cada pantalla y las 4 pestañas
     │   └── WayaApp.kt           ← barra inferior + NavHost (qué pantalla va en cada ruta)
-    ├── comun/Validaciones.kt    ← validaciones de formularios (RNF-09)
+    ├── comun/
+    │   ├── Validaciones.kt      ← validaciones de formularios (RNF-09)
+    │   └── Distancia.kt         ← distancia al lugar (Haversine) con la ubicación del teléfono
     ├── bienvenida/
     │   ├── BienvenidaScreen.kt  ← incluye "Recomendados para ti" (RF-12)
     │   └── BienvenidaViewModel.kt
@@ -109,7 +111,8 @@ com.waya.app
     │   └── FiltrosLugares.kt    ← reglas de búsqueda y filtro (RF-04)
     ├── detalle/
     │   ├── DetalleScreen.kt     ← ficha, favorito ♥ y "Agregar a itinerario" (RF-02, RF-03, RF-08, RF-09)
-    │   ├── SeccionResenas.kt    ← promedio, formulario de estrellas y lista (RF-10, RF-11)
+    │   ├── SeccionResenas.kt    ← promedio, formulario y lista; el admin oculta/publica (RF-10, RF-11, RF-14)
+    │   ├── DialogoEditarLugar.kt ← el responsable o el admin edita los datos (RF-13, RF-14)
     │   └── DetalleViewModel.kt
     ├── mapa/
     │   ├── MapaScreen.kt        ← marcadores y "Mostrar mi ubicación" con permiso (RF-05, RF-06)
@@ -121,8 +124,12 @@ com.waya.app
     │   ├── ItinerarioDetalleScreen.kt    ← orden ▲▼, quitar, editar y "Ver ruta" (RF-08)
     │   └── ItinerarioDetalleViewModel.kt ← incluye moverEnLista() y enlaceRuta()
     ├── perfil/
-    │   ├── PerfilScreen.kt      ← iniciar sesión / crear cuenta, favoritos, cerrar sesión
+    │   ├── PerfilScreen.kt      ← sesión, favoritos, mis negocios, administrar, cambiar contraseña
+    │   ├── DialogoCambiarPassword.kt
     │   └── PerfilViewModel.kt
+    ├── admin/
+    │   ├── AdminUsuariosScreen.kt    ← usuarios, roles y contraseña temporal (RF-14)
+    │   └── AdminUsuariosViewModel.kt
     └── theme/                   ← colores, letras y estilos comunes
         ├── FormaGlobo.kt        ← forma de globo y BotonGlobo ("Volver a la lista")
         └── FondoFoto.kt         ← fondo con foto de los Uros (bienvenida)
@@ -197,9 +204,10 @@ retrocede: detalle → lista → bienvenida.
 ## Pendiente respecto al PDF
 
 - **Ruta dibujada con Routes API** dentro del mapa (hoy la ruta se abre en Google Maps).
-- **Pantallas de administración en la app**: el responsable y el administrador ya pueden editar
-  lugares, moderar reseñas y cambiar roles, pero desde Swagger (`/api-docs`), no desde la app.
-- **Paginación** de listas (RNF-03): con 15 lugares no hace falta todavía.
+- **Key de Google Maps**: Google exige activar la facturación (prepago) para habilitar el mapa;
+  sin la key el mapa se ve gris y el resto funciona.
+- **Paginación en la app**: la API ya pagina (`?pagina=&limite=`); la app pide todo porque son 15.
+- **Categorías como tabla propia**: hoy la categoría es un texto del lugar que el administrador edita.
 
 - **Modelo de datos:** `Lugar` ya distingue **atractivo** y **negocio** (`TipoLugar`) y tiene
   recomendaciones, dirección, horario, teléfono, fecha de última actualización y la marca de

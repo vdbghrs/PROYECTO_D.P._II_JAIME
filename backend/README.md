@@ -88,9 +88,9 @@ Si se olvida, la app muestra "No se pudieron cargar los lugares" con el botón *
 | Método | Ruta | Descripción |
 |---|---|---|
 | GET | `/api/health` | Comprueba que el servidor responde |
-| GET | `/api/lugares` | Lista los 15 lugares |
+| GET | `/api/lugares` | Lista los 15 lugares. Con `?pagina=1&limite=5` devuelve una página: `{ pagina, limite, total, lugares }` |
 | GET | `/api/lugares/:id` | Un lugar (404 si no existe, 400 si el id no es válido) |
-| PUT | `/api/lugares/:id` | 🔒 Editar un lugar (su responsable o el administrador) |
+| PUT | `/api/lugares/:id` | 🔒 Editar un lugar (su responsable o el administrador; nombre y categoría solo el administrador) |
 | GET | `/api/lugares/:id/resenas` | Promedio y reseñas del lugar |
 | POST | `/api/lugares/:id/resenas` | 🔒 Crear o editar mi reseña (1 a 5 estrellas) |
 | DELETE | `/api/resenas/:id` | 🔒 Eliminar mi reseña (o el administrador) |
@@ -98,6 +98,8 @@ Si se olvida, la app muestra "No se pudieron cargar los lugares" con el botón *
 | POST | `/api/auth/registro` | Crear cuenta |
 | POST | `/api/auth/login` | Iniciar sesión (devuelve el token) |
 | GET | `/api/auth/perfil` | 🔒 Mis datos |
+| PUT | `/api/auth/password` | 🔒 Cambiar mi contraseña (pide la actual) |
+| GET | `/api/auth/negocios` | 🔒 Negocios que puedo editar |
 | GET | `/api/favoritos` | 🔒 Mis favoritos |
 | POST / DELETE | `/api/favoritos/:lugarId` | 🔒 Guardar / quitar favorito |
 | GET / POST | `/api/itinerarios` | 🔒 Mis itinerarios / crear uno |
@@ -108,6 +110,7 @@ Si se olvida, la app muestra "No se pudieron cargar los lugares" con el botón *
 | GET | `/api/recomendaciones` | Recomendados (con sesión usa mis favoritos) |
 | GET | `/api/admin/usuarios` | 🔒 Administrador: usuarios y roles |
 | PUT | `/api/admin/usuarios/:id/rol` | 🔒 Administrador: cambiar rol |
+| PUT | `/api/admin/usuarios/:id/password` | 🔒 Administrador: contraseña temporal (recuperación) |
 
 🔒 = necesita la cabecera `Authorization: Bearer <token>`. Si falta o no es válido: **401**.
 Si el usuario no tiene permiso (por ejemplo, tocar el itinerario de otra persona): **403** (CA-07).

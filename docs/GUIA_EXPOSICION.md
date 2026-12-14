@@ -22,7 +22,9 @@
 | 7 | Reseña de 5★ → cambia el promedio; reseña sin estrellas → mensaje de error | RF-10, RF-11, CA-06 |
 | 8 | Mapa → Mostrar mi ubicación → explicar → "No permitir" → aviso, el mapa sigue | RF-05, RF-06, CA-03 |
 | 9 | Apagar el backend (Ctrl+C) → Reintentar → error sin cerrarse → encender → Reintentar | RF-15, CA-09 |
-| 10 | Swagger: login como `negocio@waya.pe`, **Authorize**, intentar `DELETE /itinerarios/{id}` de otro → **403** | CA-07, CA-08 |
+| 10 | Perfil → login `negocio@waya.pe` → **Mis negocios** → Editar horario → Guardar. Abrir Uros: **no** sale "Editar" | RF-13, CA-07 |
+| 11 | Login `admin@waya.pe` → **Administrar usuarios** (cambiar rol) → abrir Uros → **Ocultar reseña**: el promedio cambia | RF-14, CA-08 |
+| 12 | Swagger (`/api-docs`): con el token del turista, `PUT /lugares/6` → **403** (el servidor decide, no la app) | CA-07 |
 
 ## 2. Arquitectura en una frase
 
@@ -134,7 +136,27 @@ calificación de referencia.
 
 **¿Qué roles hay?**
 `registered_user`, `business_manager` (edita solo su negocio, tabla `lugar_responsables`) y
-`administrator` (modera reseñas y cambia roles). `requerirRol()` en `middlewares/auth.js`.
+`administrator` (modera reseñas, cambia roles, restablece contraseñas y mantiene el catálogo:
+nombre y categoría). `requerirRol()` en `middlewares/auth.js`.
+
+**¿Cómo sabe la app si muestra el botón "Editar"?**
+`DetalleViewModel` pide `GET /auth/negocios` y mira si el lugar está en la lista. Pero eso es
+**solo para la interfaz**: si alguien manda el `PUT` igual, el backend revisa `lugar_responsables`
+y responde **403**. El PDF lo dice: "ocultar botones no es control de acceso".
+
+**¿Cómo funciona la recuperación de contraseña?**
+"Flujo equivalente documentado" (PDF, módulo 1): el usuario la pide al administrador, que le pone
+una temporal (`PUT /admin/usuarios/:id/password`), y luego el usuario la cambia en Perfil
+(`PUT /auth/password`, que exige la contraseña actual). No se envían correos.
+
+**¿Cómo calculan la distancia?**
+`ui/comun/Distancia.kt`: fórmula de **Haversine** con la ubicación del teléfono y la del lugar. Solo
+si ya hay permiso. Se calcula en el teléfono y **no se envía** al servidor (RNF-05). Probada en
+`DistanciaYGestionTest`.
+
+**¿Y la paginación (RNF-03)?**
+`GET /api/lugares?pagina=1&limite=5` devuelve `{ pagina, limite, total, lugares }` con `LIMIT` y
+`OFFSET`. Sin parámetros devuelve todos (la app usa eso porque son 15).
 
 **¿Qué tablas nuevas hay?**
 `db/migrations/003_usuarios_waya.sql`: `favoritos`, `itinerarios`, `itinerario_lugares`, `resenas`
@@ -160,6 +182,12 @@ y `lugar_responsables`. Usan `users` y `roles` del esquema inicial.
 9. **Usar datos de prueba sin backend (Hilt)**: en `di/ModuloDatos.kt`, cambiar
    `remoto: LugarRepositoryRemoto` por `prueba: LugarRepositoryPrueba` y agregar `@Inject constructor()`
    a `LugarRepositoryPrueba`. La lista sale sin backend (favoritos e itinerarios siguen necesitándolo).
+
+10. **Que el responsable también edite el nombre**: en `lugares.controller.js` mover `'nombre'` de
+    `CAMPOS_SOLO_ADMIN` a `CAMPOS_EDITABLES`, y en `DialogoEditarLugar.kt` sacar el campo Nombre del
+    `if (esAdmin)`.
+11. **Cambiar el texto de la distancia**: en `ui/comun/Distancia.kt`, `"A ... de ti"` →
+    `"Estás a ..."` (y ajustar `DistanciaYGestionTest`).
 
 ## 5. Reparto sugerido
 
