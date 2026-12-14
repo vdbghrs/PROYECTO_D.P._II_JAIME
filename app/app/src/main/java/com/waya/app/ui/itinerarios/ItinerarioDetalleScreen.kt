@@ -52,10 +52,12 @@ import com.waya.app.ui.theme.WayaTheme
 fun ItinerarioDetalleScreen(
     itinerarioId: Int,
     onLugarClick: (Int) -> Unit,
+    onRutaOptima: (Int) -> Unit,
     onVolver: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ItinerarioDetalleViewModel = hiltViewModel()
 ) {
+    // Se recarga al volver de la ruta, por si se aplicó el orden de Google
     LaunchedEffect(itinerarioId) { viewModel.cargar(itinerarioId) }
 
     val estado by viewModel.uiState.collectAsStateWithLifecycle()
@@ -88,6 +90,7 @@ fun ItinerarioDetalleScreen(
             onEditar = viewModel::editar,
             onQuitar = viewModel::quitar,
             onMover = viewModel::mover,
+            onRutaOptima = { onRutaOptima(itinerarioId) },
             onVerRuta = { url ->
                 // Abre Google Maps (o el navegador) con la ruta.
                 // Si el teléfono no tiene ninguna app para abrirla, se avisa en vez de cerrarse.
@@ -110,6 +113,7 @@ fun ItinerarioDetalleContenido(
     onEditar: (titulo: String, fecha: String) -> Unit,
     onQuitar: (lugarId: Int) -> Unit,
     onMover: (posicion: Int, direccion: Int) -> Unit,
+    onRutaOptima: () -> Unit,
     onVerRuta: (String) -> Unit,
     onVolver: () -> Unit,
     modifier: Modifier = Modifier
@@ -157,11 +161,18 @@ fun ItinerarioDetalleContenido(
                     onQuitar = { onQuitar(lugar.id) }
                 )
             }
+            if (itinerario.lugares.size >= 2) {
+                item {
+                    Button(onClick = onRutaOptima, modifier = Modifier.fillMaxWidth()) {
+                        Icon(Icons.Filled.Place, contentDescription = null)
+                        Text("  Ruta óptima en el mapa")
+                    }
+                }
+            }
             item {
                 enlaceRuta(itinerario.lugares)?.let { url ->
-                    Button(onClick = { onVerRuta(url) }, modifier = Modifier.fillMaxWidth()) {
-                        Icon(Icons.Filled.Place, contentDescription = null)
-                        Text("  Ver ruta en Google Maps")
+                    OutlinedButton(onClick = { onVerRuta(url) }, modifier = Modifier.fillMaxWidth()) {
+                        Text("Ver ruta en Google Maps")
                     }
                 }
             }
@@ -229,7 +240,7 @@ fun ItinerarioDetallePreview() {
         ItinerarioDetalleContenido(
             itinerario = Itinerario(1, "Día 1 en Puno", "2026-12-20", lugaresDePrueba.take(3)),
             onLugarClick = {}, onEditar = { _, _ -> }, onQuitar = {},
-            onMover = { _, _ -> }, onVerRuta = {}, onVolver = {}
+            onMover = { _, _ -> }, onRutaOptima = {}, onVerRuta = {}, onVolver = {}
         )
     }
 }

@@ -12,6 +12,7 @@ navigationCompose = "2.10.2"
 # Google Maps (Paso 8, RF-05), igual que el ejemplo del ingeniero
 mapsCompose = "9.0.0"
 playServicesMaps = "20.0.0"
+androidMapsUtils = "6.0.0"
 secretsGradlePlugin = "2.0.1"
 # Retrofit (Paso 9b), igual que el ejemplo MyBalance del ingeniero
 retrofit = "2.11.0"
@@ -56,6 +57,7 @@ androidx-hilt-viewmodel-compose = { group = "androidx.hilt", name = "hilt-lifecy
 
 # Google Maps SDK y Compose
 google-maps-compose = { group = "com.google.maps.android", name = "maps-compose", version.ref = "mapsCompose" }
+google-android-maps-utils = { group = "com.google.maps.android", name = "android-maps-utils", version.ref = "androidMapsUtils" }
 google-play-services-maps = { group = "com.google.android.gms", name = "play-services-maps", version.ref = "playServicesMaps" }
 
 [plugins]

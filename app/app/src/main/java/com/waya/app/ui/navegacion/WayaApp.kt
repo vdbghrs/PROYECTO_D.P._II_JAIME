@@ -23,6 +23,7 @@ import com.waya.app.ui.bienvenida.BienvenidaScreen
 import com.waya.app.ui.detalle.DetalleScreen
 import com.waya.app.ui.itinerarios.ItinerarioDetalleScreen
 import com.waya.app.ui.itinerarios.ItinerariosScreen
+import com.waya.app.ui.itinerarios.RutaItinerarioScreen
 import com.waya.app.ui.lugares.LugaresScreen
 import com.waya.app.ui.mapa.MapaScreen
 import com.waya.app.ui.perfil.PerfilScreen
@@ -73,7 +74,7 @@ fun BarraInferior(navController: NavHostController) {
 // El detalle de un itinerario marca la pestaña Itinerarios.
 private fun pestanaDeRuta(ruta: String?): String? = when (ruta) {
     Rutas.LUGARES, Rutas.DETALLE -> Rutas.INICIO
-    Rutas.ITINERARIO_DETALLE -> Rutas.ITINERARIOS
+    Rutas.ITINERARIO_DETALLE, Rutas.ITINERARIO_RUTA -> Rutas.ITINERARIOS
     Rutas.ADMIN_USUARIOS -> Rutas.PERFIL
     else -> ruta
 }
@@ -136,6 +137,17 @@ fun WayaNavHost(navController: NavHostController, modifier: Modifier = Modifier)
             ItinerarioDetalleScreen(
                 itinerarioId = entrada.arguments?.getInt("itinerarioId") ?: 0,
                 onLugarClick = { id -> navController.navigate(Rutas.detalle(id)) },
+                onRutaOptima = { id -> navController.navigate(Rutas.rutaItinerario(id)) },
+                onVolver = { navController.popBackStack() }
+            )
+        }
+
+        composable(
+            route = Rutas.ITINERARIO_RUTA,
+            arguments = listOf(navArgument("itinerarioId") { type = NavType.IntType })
+        ) { entrada ->
+            RutaItinerarioScreen(
+                itinerarioId = entrada.arguments?.getInt("itinerarioId") ?: 0,
                 onVolver = { navController.popBackStack() }
             )
         }
