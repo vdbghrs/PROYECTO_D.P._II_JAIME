@@ -19,6 +19,7 @@
 | 4 | Perfil → login con contraseña mala (mensaje rojo) → login bien | RF-01 |
 | 5 | Abrir Uros → ♥ favorito → Perfil muestra el favorito | RF-09, CA-05 |
 | 6 | Itinerarios → Nuevo → agregar 2 lugares desde la ficha → ▲▼ cambiar orden → cerrar la app y volver a abrir: el orden sigue | RF-07, RF-08, CA-04 |
+| 6b | En el itinerario → **Ruta óptima en el mapa**: línea azul, distancia y tiempo (Routes API, como el ejemplo del ingeniero). Sin key: mostrar el aviso y "Ver en Google Maps" | RF-08, módulo 4 |
 | 7 | Reseña de 5★ → cambia el promedio; reseña sin estrellas → mensaje de error | RF-10, RF-11, CA-06 |
 | 8 | Mapa → Mostrar mi ubicación → explicar → "No permitir" → aviso, el mapa sigue | RF-05, RF-06, CA-03 |
 | 9 | Apagar el backend (Ctrl+C) → Reintentar → error sin cerrarse → encender → Reintentar | RF-15, CA-09 |
@@ -70,6 +71,17 @@ que acordarse de mandarlo.
 **¿Dónde se guarda la sesión y por qué no se pierde al cerrar la app?**
 En **DataStore** (`data/local/SesionLocal.kt`), un archivo pequeño dentro del teléfono. Al abrir la
 app, `WayaAplicacion` lo lee y restaura la sesión (`SesionRepository.restaurar()`).
+
+**¿Cómo calculan la ruta óptima?**
+Igual que el ejemplo del ingeniero: `RutaRepository` llama a la **Routes API**
+(`directions/v2:computeRoutes`) con salida, llegada y paradas, y `optimizeWaypointOrder = true`.
+Google devuelve la línea codificada, que `PolyUtil.decode()` convierte en puntos, y se dibuja con
+`Polyline`. También devuelve el nuevo orden de las paradas, y "Usar este orden" lo guarda en el
+itinerario. La key se lee de `local.properties` (`MAPS_API_KEY`) y nunca se sube a GitHub.
+
+**¿Qué pasa si no hay key o falla Google?**
+La pantalla muestra un mensaje claro y el botón "Ver en Google Maps" como alternativa. Si Google
+rechaza la key, dice que se revise la Routes API y la facturación. La app no se cierra (RNF-06).
 
 **¿Qué es Hilt y cómo lo usan?**
 Inyección de dependencias: Hilt crea los objetos y se los entrega a quien los necesita.

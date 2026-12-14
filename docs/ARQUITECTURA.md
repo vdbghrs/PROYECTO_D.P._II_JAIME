@@ -86,6 +86,7 @@ com.waya.app
 │   │   └── SesionLocal.kt       ← DataStore: guarda el token y el usuario
 │   ├── remote/
 │   │   ├── WayaApi.kt           ← todos los endpoints del backend
+│   │   ├── RoutesApi.kt + ClienteRoutes.kt ← Routes API de Google (otro Retrofit)
 │   │   ├── ClienteApi.kt        ← Retrofit + interceptor que agrega el token
 │   │   └── Errores.kt           ← convierte errores de red en mensajes claros
 │   └── repository/
@@ -94,6 +95,7 @@ com.waya.app
 │       ├── FavoritoRepository.kt   (RF-09)
 │       ├── ItinerarioRepository.kt (RF-07, RF-08)
 │       ├── ResenaRepository.kt     (RF-10, RF-11)
+│       ├── RutaRepository.kt       ← ruta óptima con la Routes API de Google
 │       └── GestionRepository.kt    ← responsable, administrador y cambio de contraseña (RF-01, RF-13, RF-14)
 └── ui
     ├── navegacion/
@@ -122,7 +124,9 @@ com.waya.app
     │   ├── ItinerariosViewModel.kt
     │   ├── DialogoItinerario.kt          ← formulario de título y fecha
     │   ├── ItinerarioDetalleScreen.kt    ← orden ▲▼, quitar, editar y "Ver ruta" (RF-08)
-    │   └── ItinerarioDetalleViewModel.kt ← incluye moverEnLista() y enlaceRuta()
+    │   ├── ItinerarioDetalleViewModel.kt ← incluye moverEnLista() y enlaceRuta()
+    │   ├── RutaItinerarioScreen.kt       ← mapa con la ruta óptima dibujada (Routes API)
+    │   └── RutaItinerarioViewModel.kt
     ├── perfil/
     │   ├── PerfilScreen.kt      ← sesión, favoritos, mis negocios, administrar, cambiar contraseña
     │   ├── DialogoCambiarPassword.kt
@@ -157,9 +161,24 @@ res/drawable-nodpi/fondo_puno.jpg ← foto de los Uros: W. Bulach, Wikimedia Com
 
 ## Ruta de un itinerario
 
-"Ver ruta en Google Maps" arma un enlace (`enlaceRuta()`) que sale de la ubicación actual, pasa por
-los lugares en el orden del itinerario y termina en el último. Google Maps calcula el camino.
-Mejora posible: dibujar la ruta dentro de la app con la **Routes API** (ejemplo del ingeniero).
+**Ruta óptima en el mapa (Routes API)**, igual que el ejemplo del ingeniero (`Sample_Maps_Routes`):
+
+1. `RutaItinerarioViewModel` pide a `RutaRepository` la ruta de los lugares del itinerario.
+2. `RutaRepository` llama a `POST https://routes.googleapis.com/directions/v2:computeRoutes`
+   (`RoutesApi.kt`) con el primer lugar como salida, el último como llegada y los del medio como
+   paradas, con `optimizeWaypointOrder = true`: Google elige el orden que recorre menos.
+3. Google devuelve la línea codificada (`encodedPolyline`), la distancia, el tiempo y el nuevo orden
+   de las paradas. `PolyUtil.decode()` (android-maps-utils) convierte la línea en puntos y
+   `RutaItinerarioScreen` la dibuja con `Polyline` sobre el `GoogleMap`.
+4. **"Usar este orden"** guarda en el itinerario el orden que propuso Google (RF-08).
+
+- La key es la misma `MAPS_API_KEY`; Hilt la entrega con `@Named("mapsKey")` desde `BuildConfig`.
+- `ClienteRoutes.kt` envía `X-Android-Package` y `X-Android-Cert` (SHA-1), para que funcione con
+  una key restringida a la app.
+- Sin key, la pantalla lo avisa y ofrece **"Ver en Google Maps"**, que arma un enlace
+  (`enlaceRuta()`) y deja que la app de Google Maps calcule el camino (alternativa de demostración).
+- Las funciones `textoDuracion()`, `ordenarSegunGoogle()` y `keyConfigurada()` se prueban en
+  `RutaOptimaTest`.
 
 ## Mapa (RF-05), igual que el ejemplo del ingeniero
 
@@ -197,15 +216,14 @@ retrocede: detalle → lista → bienvenida.
 | Hilt | Inyección de dependencias | ✅ `@HiltAndroidApp`, `@HiltViewModel`, `di/ModuloDatos.kt` (Hilt 2.61 + KSP) |
 | Retrofit + OkHttp | Cliente del backend | ✅ `data/remote/` (Gson para el JSON) |
 | DataStore | Sesión (token y datos del usuario) | ✅ `data/local/SesionLocal.kt` |
-| GPS / Location Services y mapas | Mapa con los lugares y la posición del usuario | ✅ mapa y "mi ubicación" con permiso · ✅ ruta por Google Maps · ⏳ ruta dibujada en la app (Routes API) |
+| GPS / Location Services y mapas | Mapa con los lugares y la posición del usuario | ✅ mapa y "mi ubicación" con permiso · ✅ ruta óptima dibujada en la app (Routes API) · ✅ alternativa: abrir en Google Maps |
 | Backend propio + OpenAPI | API REST con autenticación y roles | ✅ `backend/`: lugares, sesión (JWT), favoritos, itinerarios, reseñas, recomendaciones y admin, todo en Swagger |
 | Base de datos | PostgreSQL con migraciones y datos de demostración | ✅ `db/` (002: `lugares`; 003: favoritos, itinerarios, reseñas, responsables y usuarios demo) |
 
 ## Pendiente respecto al PDF
 
-- **Ruta dibujada con Routes API** dentro del mapa (hoy la ruta se abre en Google Maps).
-- **Key de Google Maps**: Google exige activar la facturación (prepago) para habilitar el mapa;
-  sin la key el mapa se ve gris y el resto funciona.
+- **Key de Google Maps**: Google exige activar la facturación (prepago) para habilitar el mapa
+  y la Routes API; sin la key el mapa se ve gris, la ruta óptima avisa que falta y el resto funciona.
 - **Paginación en la app**: la API ya pagina (`?pagina=&limite=`); la app pide todo porque son 15.
 - **Categorías como tabla propia**: hoy la categoría es un texto del lugar que el administrador edita.
 

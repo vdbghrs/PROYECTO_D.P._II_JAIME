@@ -141,7 +141,12 @@ Para **eliminarlo**, toca el tacho 🗑 y confirma.
 3. Usa **▲** y **▼** para cambiar el orden de visita.
 4. Usa 🗑 para quitar un lugar.
 5. Usa ✏️ para cambiar el título o la fecha.
-6. **Ver ruta en Google Maps** abre la ruta desde tu ubicación, pasando por los lugares en ese orden.
+6. **Ruta óptima en el mapa** (con 2 lugares o más): Google calcula el mejor recorrido en auto y lo
+   dibuja en el mapa con una línea azul (verde = salida, rojo = llegada), con la distancia y el tiempo.
+   Si propone otro orden para las paradas del medio, toca **Usar este orden** para guardarlo.
+7. **Ver ruta en Google Maps** abre la ruta en la app de Google Maps, pasando por los lugares en ese orden.
+
+> La ruta óptima necesita la key de Google Maps. Sin ella la app lo avisa y puedes usar el paso 7.
 
 <br clear="right">
 
