@@ -3,7 +3,7 @@ package com.waya.app.ui.bienvenida
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.waya.app.data.repository.LugarRepository
-import com.waya.app.data.repository.LugarRepositoryPrueba
+import com.waya.app.data.repository.LugarRepositoryRemoto
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -20,7 +20,7 @@ sealed interface BienvenidaUiState {
 // El ViewModel pide los datos al repositorio y guarda el estado de la pantalla.
 // La pantalla solo lee "uiState" y lo dibuja.
 class BienvenidaViewModel(
-    private val repositorio: LugarRepository = LugarRepositoryPrueba()
+    private val repositorio: LugarRepository = LugarRepositoryRemoto()
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<BienvenidaUiState>(BienvenidaUiState.Cargando)

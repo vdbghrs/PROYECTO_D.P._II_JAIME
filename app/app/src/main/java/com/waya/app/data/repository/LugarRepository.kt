@@ -2,6 +2,9 @@ package com.waya.app.data.repository
 
 import com.waya.app.data.local.lugaresDePrueba
 import com.waya.app.data.model.Lugar
+import com.waya.app.data.remote.ClienteApi
+import com.waya.app.data.remote.WayaApi
+import retrofit2.HttpException
 
 // El repositorio es la única puerta para pedir lugares.
 // El ViewModel no sabe si los datos vienen de una lista de prueba o del backend.
@@ -12,9 +15,23 @@ interface LugarRepository {
     suspend fun obtenerLugar(id: Int): Lugar?
 }
 
-// Implementación con datos de prueba.
-// Más adelante se creará otra que pida los datos al backend con Retrofit,
-// y el resto de la app no tendrá que cambiar.
+// Implementación que pide los datos al backend con Retrofit (Paso 9b).
+// Es la que usa la app. Si el backend no responde, el ViewModel muestra Error + Reintentar.
+class LugarRepositoryRemoto(
+    private val api: WayaApi = ClienteApi.api
+) : LugarRepository {
+    override suspend fun obtenerLugares(): List<Lugar> = api.obtenerLugares()
+
+    override suspend fun obtenerLugar(id: Int): Lugar? =
+        try {
+            api.obtenerLugar(id)
+        } catch (e: HttpException) {
+            if (e.code() == 404) null else throw e   // 404 = el lugar no existe
+        }
+}
+
+// Implementación con datos de prueba (sin internet).
+// Se usa en las vistas previas y sirve para probar sin backend.
 class LugarRepositoryPrueba : LugarRepository {
     override suspend fun obtenerLugares(): List<Lugar> = lugaresDePrueba
 

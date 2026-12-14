@@ -5,7 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.waya.app.data.model.Lugar
 import com.waya.app.data.model.TipoLugar
 import com.waya.app.data.repository.LugarRepository
-import com.waya.app.data.repository.LugarRepositoryPrueba
+import com.waya.app.data.repository.LugarRepositoryRemoto
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -27,7 +27,7 @@ sealed interface LugaresUiState {
 // Pide la lista de lugares al repositorio, aplica los filtros y la expone
 // como estado (RF-02, RF-04).
 class LugaresViewModel(
-    private val repositorio: LugarRepository = LugarRepositoryPrueba()
+    private val repositorio: LugarRepository = LugarRepositoryRemoto()
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<LugaresUiState>(LugaresUiState.Cargando)

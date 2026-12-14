@@ -18,6 +18,12 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // Dirección del backend. Se usa localhost porque Android 17 bloquea a las apps
+        // el acceso a la red local (10.0.2.2). Antes de abrir la app, en la terminal:
+        //     adb reverse tcp:3000 tcp:3000
+        // Así, localhost:3000 del emulador (o del celular por USB) llega a la computadora.
+        buildConfigField("String", "API_URL", "\"http://localhost:3000/api/\"")
     }
 
     buildTypes {
@@ -58,6 +64,10 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.compose.material.icons.core)
+
+    // Retrofit: pide los lugares al backend (Paso 9b)
+    implementation(libs.squareup.retrofit)
+    implementation(libs.squareup.retrofit.converter.gson)
 
     // Google Maps (Paso 8, RF-05)
     implementation(libs.google.maps.compose)

@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.waya.app.data.model.Lugar
 import com.waya.app.data.repository.LugarRepository
-import com.waya.app.data.repository.LugarRepositoryPrueba
+import com.waya.app.data.repository.LugarRepositoryRemoto
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -20,7 +20,7 @@ sealed interface MapaUiState {
 
 // Pide los lugares al repositorio para dibujar un marcador por cada uno (RF-05).
 class MapaViewModel(
-    private val repositorio: LugarRepository = LugarRepositoryPrueba()
+    private val repositorio: LugarRepository = LugarRepositoryRemoto()
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<MapaUiState>(MapaUiState.Cargando)

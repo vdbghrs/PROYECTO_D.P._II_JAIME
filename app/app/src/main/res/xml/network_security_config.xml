@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- El backend local usa http (sin "s"). Android lo bloquea por defecto,
+     así que solo se permite para localhost (conectado a la computadora con "adb reverse"). -->
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">localhost</domain>
+    </domain-config>
+</network-security-config>
