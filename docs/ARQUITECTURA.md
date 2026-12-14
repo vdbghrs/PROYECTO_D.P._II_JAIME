@@ -7,7 +7,9 @@ Basada en la sección 9 del enunciado (*ProyectoFinal.pdf*, "Arquitectura y tecn
 ```
  [App Android]  ──HTTP/REST──►  [Backend propio (API)]  ──►  [Base de datos]
   Kotlin + Compose               Node.js + Express             PostgreSQL 16 (db/)
-  Retrofit                       backend/ (Swagger)            tabla lugares
+  Retrofit + OkHttp              backend/ (Swagger)            lugares, users, roles,
+  DataStore (sesión)             JWT + bcrypt                  favoritos, itinerarios,
+                                                               itinerario_lugares, resenas
 ```
 
 El PDF exige que la persistencia de negocio esté en el servidor: no se acepta un CRUD local sin
@@ -30,9 +32,32 @@ Cómo correrlo: `backend/README.md`.
 | **UI** (`ui/<pantalla>/...Screen.kt`) | Dibuja la pantalla según el estado. | No pide datos directamente; solo lee `uiState` y avisa eventos (por ejemplo, "Reintentar"). |
 | **ViewModel** (`ui/<pantalla>/...ViewModel.kt`) | Pide datos al repositorio y expone el estado como `StateFlow`. | No conoce Compose ni de dónde vienen los datos. |
 | **Repositorio** (`data/repository/`) | Entrega los datos a los ViewModel. | Es una *interface*: `LugarRepositoryRemoto` (backend, la que usa la app) y `LugarRepositoryPrueba` (datos locales). |
-| **Remoto** (`data/remote/`) | `WayaApi` (endpoints) y `ClienteApi` (Retrofit). | La dirección está en `API_URL` (`app/build.gradle.kts`). |
-| **Modelo** (`data/model/`) | Clases de datos (`Lugar`). | Solo datos, sin lógica de pantalla. |
-| **Fuente local** (`data/local/`) | Datos de prueba, marcados como tales (PDF, sección 2). | Se reemplaza por el backend. |
+| **Remoto** (`data/remote/`) | `WayaApi` (endpoints), `ClienteApi` (Retrofit + token) y `Errores.kt` (mensajes). | La dirección está en `API_URL` (`app/build.gradle.kts`). |
+| **Modelo** (`data/model/`) | Clases de datos (`Lugar`, `Usuario`, `Itinerario`, `Resena`). | Solo datos, sin lógica de pantalla. |
+| **Fuente local** (`data/local/`) | `SesionLocal` (DataStore) y datos de prueba marcados como tales. | La sesión es lo único que se guarda en el teléfono. |
+
+### Inyección de dependencias
+
+Cada ViewModel recibe sus repositorios como **parámetros con valor por defecto**
+(`class PerfilViewModel(sesion: SesionRepository = Contenedor.sesion, ...)`). Así la pantalla no los
+crea y en una prueba se le puede pasar otro. La sesión es única para toda la app: la crea
+`WayaAplicacion` al arrancar y la guarda en `Contenedor`. Hilt (PDF §9) haría lo mismo de forma
+automática con `@HiltViewModel` y un `@Module`; quedó como mejora (ver la tabla de tecnologías).
+
+## Sesión y seguridad (RF-01, RNF-04)
+
+```
+Perfil → PerfilViewModel → SesionRepository → POST /api/auth/login → { token, usuario }
+                                  │
+                                  ├─ SesionLocal (DataStore): guarda token y datos → sigue con sesión al reabrir
+                                  └─ ClienteApi.token: el interceptor agrega "Authorization: Bearer <token>"
+```
+
+- El backend guarda las contraseñas con **bcrypt** y firma el token con **JWT** (`JWT_SECRET` en `.env`).
+- Las rutas de favoritos, itinerarios y reseñas exigen el token (401 si falta).
+- El dueño siempre sale del token: nadie puede tocar el itinerario o la reseña de otro (403, CA-07).
+- Roles: `registered_user`, `business_manager` (edita solo su negocio, RF-13) y `administrator`
+  (modera reseñas y gestiona usuarios, RF-14, CA-08). Usuarios demo en `backend/README.md`.
 
 ## Estados de pantalla (RF-15)
 
@@ -45,31 +70,50 @@ Cada pantalla tiene un `UiState` con los cuatro estados que pide el PDF:
 com.waya.app
 ├── MainActivity.kt              ← solo aplica el tema y abre WayaApp
 ├── data
-│   ├── model/Lugar.kt
-│   ├── local/LugaresDePrueba.kt
+├── WayaAplicacion.kt            ← se crea al abrir la app: prepara la sesión (Contenedor)
+├── data
+│   ├── model/                   ← Lugar, Usuario, Itinerario, Resena
+│   ├── local/
+│   │   ├── LugaresDePrueba.kt
+│   │   └── SesionLocal.kt       ← DataStore: guarda el token y el usuario
 │   ├── remote/
-│   │   ├── WayaApi.kt           ← endpoints del backend (GET lugares, GET lugares/{id})
-│   │   └── ClienteApi.kt        ← crea Retrofit con la dirección API_URL
-│   └── repository/LugarRepository.kt
+│   │   ├── WayaApi.kt           ← todos los endpoints del backend
+│   │   ├── ClienteApi.kt        ← Retrofit + interceptor que agrega el token
+│   │   └── Errores.kt           ← convierte errores de red en mensajes claros
+│   └── repository/
+│       ├── LugarRepository.kt   ← lugares y recomendaciones (RF-02, RF-12)
+│       ├── SesionRepository.kt  ← login, registro, cerrar sesión (RF-01)
+│       ├── FavoritoRepository.kt   (RF-09)
+│       ├── ItinerarioRepository.kt (RF-07, RF-08)
+│       └── ResenaRepository.kt     (RF-10, RF-11)
 └── ui
     ├── navegacion/
     │   ├── Rutas.kt             ← dirección de cada pantalla y las 4 pestañas
     │   └── WayaApp.kt           ← barra inferior + NavHost (qué pantalla va en cada ruta)
+    ├── comun/Validaciones.kt    ← validaciones de formularios (RNF-09)
     ├── bienvenida/
-    │   ├── BienvenidaScreen.kt
+    │   ├── BienvenidaScreen.kt  ← incluye "Recomendados para ti" (RF-12)
     │   └── BienvenidaViewModel.kt
     ├── lugares/
     │   ├── LugaresScreen.kt     ← buscador, filtros y lista en tarjetas (RF-02, RF-04)
     │   ├── LugaresViewModel.kt  ← guarda los filtros elegidos y calcula la lista
     │   └── FiltrosLugares.kt    ← reglas de búsqueda y filtro (RF-04)
     ├── detalle/
-    │   ├── DetalleScreen.kt     ← ficha completa de un lugar (RF-02, RF-03)
+    │   ├── DetalleScreen.kt     ← ficha, favorito ♥ y "Agregar a itinerario" (RF-02, RF-03, RF-08, RF-09)
+    │   ├── SeccionResenas.kt    ← promedio, formulario de estrellas y lista (RF-10, RF-11)
     │   └── DetalleViewModel.kt
     ├── mapa/
-    │   ├── MapaScreen.kt        ← mapa de Google con un marcador por lugar (RF-05)
+    │   ├── MapaScreen.kt        ← marcadores y "Mostrar mi ubicación" con permiso (RF-05, RF-06)
     │   └── MapaViewModel.kt     ← pide los lugares al repositorio (MapaUiState)
-    ├── proximamente/
-    │   └── ProximamenteScreen.kt ← pantalla temporal de Itinerarios y Perfil
+    ├── itinerarios/
+    │   ├── ItinerariosScreen.kt          ← lista, crear y eliminar (RF-07)
+    │   ├── ItinerariosViewModel.kt
+    │   ├── DialogoItinerario.kt          ← formulario de título y fecha
+    │   ├── ItinerarioDetalleScreen.kt    ← orden ▲▼, quitar, editar y "Ver ruta" (RF-08)
+    │   └── ItinerarioDetalleViewModel.kt ← incluye moverEnLista() y enlaceRuta()
+    ├── perfil/
+    │   ├── PerfilScreen.kt      ← iniciar sesión / crear cuenta, favoritos, cerrar sesión
+    │   └── PerfilViewModel.kt
     └── theme/                   ← colores, letras y estilos comunes
         ├── FormaGlobo.kt        ← forma de globo y BotonGlobo ("Volver a la lista")
         └── FondoFoto.kt         ← fondo con foto de los Uros (bienvenida)
@@ -86,6 +130,20 @@ res/drawable-nodpi/fondo_puno.jpg ← foto de los Uros: W. Bulach, Wikimedia Com
 - Al cambiar el tipo se quita la categoría elegida, porque cada tipo tiene las suyas.
 - Por ahora se filtra en el celular sobre la lista ya cargada.
 - Pruebas: `app/app/src/test/java/com/waya/app/FiltrosLugaresTest.kt`.
+
+## Ubicación del usuario (RF-05, RF-06, RNF-05, CA-03)
+
+- El permiso **no** se pide al abrir la app. Se pide cuando el usuario toca **"Mostrar mi ubicación"**
+  en el Mapa, y antes se le explica para qué sirve.
+- Si lo concede: punto azul y botón de Google para centrar el mapa en su posición.
+- Si lo niega: aviso con cómo activarlo después; el mapa sigue funcionando.
+- La app **no guarda ni envía** la ubicación del usuario.
+
+## Ruta de un itinerario
+
+"Ver ruta en Google Maps" arma un enlace (`enlaceRuta()`) que sale de la ubicación actual, pasa por
+los lugares en el orden del itinerario y termina en el último. Google Maps calcula el camino.
+Mejora posible: dibujar la ruta dentro de la app con la **Routes API** (ejemplo del ingeniero).
 
 ## Mapa (RF-05), igual que el ejemplo del ingeniero
 
@@ -108,8 +166,8 @@ qué pantalla se dibuja en cada ruta. La barra inferior tiene 4 pestañas:
 |---|---|---|
 | Inicio | Bienvenida → Lista de lugares → Detalle | Módulos 2 y 3 (RF-02, RF-03) |
 | Mapa | Mapa de Google con los lugares → Detalle | Módulo 4 (RF-05) |
-| Itinerarios | Próximamente | Módulo 5 (RF-07, RF-08) |
-| Perfil | Próximamente | Módulo 1 |
+| Itinerarios | Mis itinerarios → Detalle del itinerario → Detalle del lugar | Módulo 5 (RF-07, RF-08) |
+| Perfil | Iniciar sesión / Crear cuenta, o Mis favoritos + Cerrar sesión | Módulo 1 (RF-01, RF-09) |
 
 Al cambiar de pestaña se guarda en qué pantalla quedó cada una, y el botón atrás del celular
 retrocede: detalle → lista → bienvenida.
@@ -120,14 +178,19 @@ retrocede: detalle → lista → bienvenida.
 |---|---|---|
 | Kotlin + Jetpack Compose | UI declarativa y navegación (Navigation Compose) | ✅ |
 | MVVM | ViewModel + UiState + repositorio | ✅ desde la bienvenida |
-| Hilt | Inyección de dependencias | ⏳ Por ahora el ViewModel crea `LugarRepositoryPrueba` como valor por defecto; Hilt lo reemplazará. |
+| Hilt | Inyección de dependencias | ⏳ Inyección manual: parámetros con valor por defecto + `Contenedor`. Hilt lo automatizaría. |
 | Retrofit + OkHttp | Cliente del backend | ✅ `data/remote/` (Gson para el JSON) |
-| DataStore | Preferencias y sesión no sensible | ⏳ |
-| GPS / Location Services y mapas | Mapa con los lugares (Maps Compose) | ✅ mapa · ⏳ ubicación del usuario y ruta óptima (Routes API) |
-| Backend propio + OpenAPI | API REST con autenticación y roles | ✅ `backend/` con `/api/lugares` y Swagger · ⏳ autenticación y roles |
-| Base de datos | PostgreSQL con migraciones y datos de demostración | ✅ `db/` (002: tabla `lugares` con los 15 lugares) |
+| DataStore | Sesión (token y datos del usuario) | ✅ `data/local/SesionLocal.kt` |
+| GPS / Location Services y mapas | Mapa con los lugares y la posición del usuario | ✅ mapa y "mi ubicación" con permiso · ✅ ruta por Google Maps · ⏳ ruta dibujada en la app (Routes API) |
+| Backend propio + OpenAPI | API REST con autenticación y roles | ✅ `backend/`: lugares, sesión (JWT), favoritos, itinerarios, reseñas, recomendaciones y admin, todo en Swagger |
+| Base de datos | PostgreSQL con migraciones y datos de demostración | ✅ `db/` (002: `lugares`; 003: favoritos, itinerarios, reseñas, responsables y usuarios demo) |
 
 ## Pendiente respecto al PDF
+
+- **Hilt** (inyección automática) y **ruta dibujada con Routes API** dentro del mapa.
+- **Pantallas de administración en la app**: el responsable y el administrador ya pueden editar
+  lugares, moderar reseñas y cambiar roles, pero desde Swagger (`/api-docs`), no desde la app.
+- **Paginación** de listas (RNF-03): con 15 lugares no hace falta todavía.
 
 - **Modelo de datos:** `Lugar` ya distingue **atractivo** y **negocio** (`TipoLugar`) y tiene
   recomendaciones, dirección, horario, teléfono, fecha de última actualización y la marca de

@@ -1,0 +1,163 @@
+# Guía para la exposición (Grupo 07 · 15/12/2026)
+
+## 0. Antes de entrar (checklist)
+
+1. PostgreSQL encendido (servicio `postgresql-16`).
+2. Backend: `cd backend` → `npm start`. Abrir `http://localhost:3000/api-docs` en el navegador.
+3. Emulador encendido → `adb reverse tcp:3000 tcp:3000`.
+4. Android Studio abierto en `app/`, con la app instalada (▶️ Run).
+5. (Si ya tienen la key) `MAPS_API_KEY` en `app/local.properties` para que se vea el mapa.
+6. Tener a mano: `turista@waya.pe`, `negocio@waya.pe`, `admin@waya.pe` (contraseña `Demo1234`).
+
+## 1. Guion de la demo (unos 5 minutos)
+
+| # | Qué mostrar | Requisito del PDF |
+|---|---|---|
+| 1 | Inicio: "15 lugares", recomendados | RF-02, RF-12 |
+| 2 | Explorar → buscar "amantani" sin tilde → filtro "Negocio" → Limpiar | RF-04, CA-02 |
+| 3 | Abrir un negocio: dirección, horario, teléfono, "Dato de referencia" | RF-03, CA-01 |
+| 4 | Perfil → login con contraseña mala (mensaje rojo) → login bien | RF-01 |
+| 5 | Abrir Uros → ♥ favorito → Perfil muestra el favorito | RF-09, CA-05 |
+| 6 | Itinerarios → Nuevo → agregar 2 lugares desde la ficha → ▲▼ cambiar orden → cerrar la app y volver a abrir: el orden sigue | RF-07, RF-08, CA-04 |
+| 7 | Reseña de 5★ → cambia el promedio; reseña sin estrellas → mensaje de error | RF-10, RF-11, CA-06 |
+| 8 | Mapa → Mostrar mi ubicación → explicar → "No permitir" → aviso, el mapa sigue | RF-05, RF-06, CA-03 |
+| 9 | Apagar el backend (Ctrl+C) → Reintentar → error sin cerrarse → encender → Reintentar | RF-15, CA-09 |
+| 10 | Swagger: login como `negocio@waya.pe`, **Authorize**, intentar `DELETE /itinerarios/{id}` de otro → **403** | CA-07, CA-08 |
+
+## 2. Arquitectura en una frase
+
+> "La app usa **MVVM**: la **pantalla** (Compose) solo dibuja el estado; el **ViewModel** guarda el
+> estado y pide datos al **repositorio**; el repositorio llama al **backend** con **Retrofit**; el
+> backend (Node + Express) valida el **token JWT** y consulta **PostgreSQL**."
+
+```
+Screen ──► ViewModel ──► Repository ──► Retrofit ──HTTP──► Express (routes → controllers) ──► PostgreSQL
+  ▲            │ StateFlow<UiState>
+  └────────────┘
+```
+
+## 3. Preguntas técnicas probables y respuestas
+
+### App (Kotlin / Compose)
+
+**¿Qué es MVVM y dónde se ve en el código?**
+Separa pantalla, estado y datos. Ejemplo: `ui/perfil/PerfilScreen.kt` (dibuja),
+`ui/perfil/PerfilViewModel.kt` (estado y lógica), `data/repository/SesionRepository.kt` (datos).
+
+**¿Qué es un `UiState` y por qué es `sealed`?**
+Representa en qué situación está la pantalla: `Cargando`, `Vacio`, `Exito` o `Error` (RF-15).
+`sealed` obliga a que el `when` cubra todos los casos; si falta uno, no compila.
+Ver `ui/itinerarios/ItinerariosViewModel.kt`.
+
+**¿Qué es `StateFlow` y `collectAsStateWithLifecycle`?**
+`StateFlow` es un valor que avisa cuando cambia. La pantalla lo "escucha" con
+`collectAsStateWithLifecycle()` y se vuelve a dibujar sola. Solo escucha mientras la pantalla está visible.
+
+**¿Qué es `viewModelScope.launch`?**
+Lanza una corrutina (tarea en segundo plano) para llamar al backend sin congelar la pantalla.
+Se cancela sola si se cierra la pantalla.
+
+**¿Por qué las funciones de `WayaApi` son `suspend`?**
+Porque esperan la respuesta de la red. `suspend` deja esperar sin bloquear el hilo principal.
+
+**¿Cómo llega el token a cada petición?**
+En `data/remote/ClienteApi.kt` hay un **interceptor** de OkHttp que agrega
+`Authorization: Bearer <token>` a todas las peticiones si hay sesión. Así ninguna pantalla tiene
+que acordarse de mandarlo.
+
+**¿Dónde se guarda la sesión y por qué no se pierde al cerrar la app?**
+En **DataStore** (`data/local/SesionLocal.kt`), un archivo pequeño dentro del teléfono. Al abrir la
+app, `WayaAplicacion` lo lee y restaura la sesión (`SesionRepository.restaurar()`).
+
+**¿Por qué no usaron Hilt?**
+Usamos inyección **manual**: cada ViewModel recibe sus repositorios como parámetro con valor por
+defecto, y la sesión compartida está en `Contenedor` (`WayaAplicacion.kt`). Es lo mismo que haría
+Hilt, pero escrito a mano. Hilt lo automatizaría con `@HiltViewModel` e `@Inject`.
+
+**¿Cómo funciona la navegación?**
+Navigation Compose: cada pantalla tiene una ruta (`ui/navegacion/Rutas.kt`) y `WayaApp.kt` define
+qué pantalla va en cada ruta. El detalle recibe el id en la ruta: `detalle/{lugarId}`.
+
+**¿Cómo se pide el permiso de ubicación?**
+En `ui/mapa/MapaScreen.kt`, con `rememberLauncherForActivityResult(RequestMultiplePermissions())`.
+Solo se pide al tocar "Mostrar mi ubicación", después de explicar para qué (RNF-05).
+
+**¿Cómo cambian el orden del itinerario?**
+`moverEnLista()` (en `ItinerarioDetalleViewModel.kt`) arma la lista nueva y el ViewModel la manda
+a `PUT /api/itinerarios/{id}/orden`. El backend guarda el orden 1, 2, 3... en `itinerario_lugares`.
+
+**¿Dónde validan los formularios?**
+En la app, `ui/comun/Validaciones.kt` (con pruebas en `ValidacionesTest.kt`), y otra vez en el
+backend (`backend/src/utils/validar.js`). Nunca hay que confiar solo en la app (RNF-09).
+
+### Backend y base de datos
+
+**¿Cómo está organizado el backend?**
+Como el ejemplo MiBolsillo-API del ingeniero: `routes/` (qué URL va a qué función),
+`controllers/` (lógica y SQL), `middlewares/auth.js` (revisa el token y el rol), `docs/openapi.yaml` (Swagger).
+
+**¿Cómo se guardan las contraseñas?**
+Con **bcrypt** (`auth.controller.js`): se guarda un hash, nunca la contraseña. Al hacer login se
+compara con `bcrypt.compare`.
+
+**¿Qué es JWT?**
+Un token firmado con `JWT_SECRET` que dice quién es el usuario y su rol. Si alguien lo modifica,
+la firma ya no coincide y el backend responde **401**. Dura 7 días.
+
+**¿Cómo evitan que alguien borre el itinerario de otro (CA-07)?**
+El dueño sale del **token**, no de lo que manda la app. `verificarDueno()` en
+`itinerarios.controller.js` compara `user_id` del itinerario con `req.usuario.id` → si no es suyo, **403**.
+
+**¿Diferencia entre 401 y 403?**
+401: no hay sesión o el token no es válido. 403: hay sesión, pero no tiene permiso para eso.
+
+**¿Cómo evitan la inyección SQL?**
+Con consultas con parámetros (`$1`, `$2`). El texto del usuario nunca se pega dentro del SQL.
+
+**¿Cómo se calcula el promedio de reseñas (RF-11)?**
+En el backend: `AVG(puntuacion)` solo de las reseñas `publicada` (`resenas.controller.js`).
+
+**¿Cuál es la regla de reseñas (RF-10)?**
+Una por usuario y lugar (`UNIQUE (user_id, lugar_id)`), de 1 a 5 estrellas y comentario de 3 a 500
+letras. Si opina de nuevo se actualiza la suya (`ON CONFLICT ... DO UPDATE`).
+
+**¿Cómo funcionan las recomendaciones (RF-12)?**
+Reglas en `recomendaciones.controller.js`: con favoritos, lugares de las mismas categorías que aún
+no son favoritos; si no, los mejor valorados. Ordena por promedio de reseñas o, si no tiene, por la
+calificación de referencia.
+
+**¿Qué roles hay?**
+`registered_user`, `business_manager` (edita solo su negocio, tabla `lugar_responsables`) y
+`administrator` (modera reseñas y cambia roles). `requerirRol()` en `middlewares/auth.js`.
+
+**¿Qué tablas nuevas hay?**
+`db/migrations/003_usuarios_waya.sql`: `favoritos`, `itinerarios`, `itinerario_lugares`, `resenas`
+y `lugar_responsables`. Usan `users` y `roles` del esquema inicial.
+
+## 4. Cambios en vivo para practicar (el ingeniero podría pedir algo así)
+
+1. **Cambiar el texto de un botón**: en `ui/perfil/PerfilScreen.kt`, `"Entrar"` → `"Ingresar"`. ▶️ Run.
+2. **Mostrar la fecha del itinerario de otra forma**: en `ItinerariosScreen.kt`, cambiar
+   `itinerario.fecha ?: "Sin fecha"` por `"Fecha: ${itinerario.fecha ?: "-"}"`.
+3. **Cambiar la regla de la contraseña a 8 caracteres**: en `ui/comun/Validaciones.kt`
+   (`password.length < 6`) **y** en `backend/src/controllers/auth.controller.js`. Explicar por qué
+   se cambia en los dos lados (RNF-09).
+4. **Recomendar 3 lugares en vez de 5**: `LIMIT 5` → `LIMIT 3` en `recomendaciones.controller.js`
+   (en las dos consultas). Reiniciar el backend.
+5. **Agregar un lugar nuevo**: un `INSERT` en la tabla `lugares` (copiar una fila de
+   `db/seeds/002_lugares_waya.sql` con id 16). Reintentar en la app: "16 lugares".
+6. **Agregar un campo a la ficha**: agregar `precioReferencial: String? = null` a `Lugar` y mostrarlo
+   en `DetalleScreen.kt` con `Dato(...)`, igual que `horario`.
+7. **Nuevo endpoint**: `GET /api/lugares/:id/favoritos/total` que cuente cuántos usuarios lo
+   guardaron. Ruta en `lugares.routes.js` + función en un controller + documentarlo en `openapi.yaml`.
+8. **Cambiar el ícono de una pestaña**: en `ui/navegacion/Rutas.kt`.
+
+## 5. Reparto sugerido
+
+| Integrante | Parte que explica |
+|---|---|
+| Elfer Jaime | Arquitectura MVVM, navegación, sesión (DataStore + token) |
+| Vanesa May | Pantallas: lugares, búsqueda/filtros, detalle, reseñas, mapa y permiso |
+| Marconi Melvin | Backend: rutas, JWT, bcrypt, roles, base de datos y Swagger |
+
+Cada uno debería poder responder también lo básico de las otras partes.

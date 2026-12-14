@@ -87,3 +87,24 @@ Lo más reciente va al final de cada sesión.
 | 20:50 | **Paso 9b (Retrofit):** la app pide los lugares al backend. Nuevos `WayaApi` y `ClienteApi`, y `LugarRepositoryRemoto`, que usan los 4 ViewModel; las pantallas no cambiaron. **Problema encontrado:** Android 17 bloquea a las apps la red local (`10.0.2.2`). Se usa `localhost:3000` + `adb reverse tcp:3000 tcp:3000`. **Probado en el emulador:** "15 lugares para descubrir", la lista y el detalle de un negocio llegan del backend; sin backend se ve el estado Error con "Reintentar". | `data/remote/` (nuevo), `data/repository/LugarRepository.kt`, 4 ViewModel, `AndroidManifest.xml`, `res/xml/network_security_config.xml` (nuevo), `app/build.gradle.kts`, `gradle/libs.versions.toml`, `backend/README.md`, `docs/ARQUITECTURA.md` | `7ebd619` |
 
 **Siguiente paso (por confirmar):** API key de Google Maps, informe (prototipos y manual de usuario) y guía de preguntas para la exposición del 15/12.
+
+---
+
+## Sesión 5: 13/12/2026 (noche, después de que se apagó la laptop)
+
+El grupo pidió avanzar con todo lo que faltaba del PDF antes de la exposición del 15/12, sin ir
+paso por paso.
+
+| Hora | Qué se hizo | Archivos | Commit |
+|---|---|---|---|
+| 20:20 | La laptop se apagó. Al volver, todo seguía en su lugar y en GitHub. Se encendieron de nuevo el backend y el emulador y se ejecutó `adb reverse`. La app volvió a mostrar "15 lugares para descubrir". Sin cambios de código. | — | — |
+| 20:47 | **Paso 10a, backend (RF-01, RF-07 a RF-14):** **login y registro** con contraseña cifrada (**bcrypt**) y sesión con **JWT** (RNF-04). También favoritos, itinerarios (crear, editar, borrar, agregar y quitar lugares, cambiar el orden), reseñas con **promedio**, recomendaciones por reglas, edición de un negocio por su responsable y gestión de usuarios y roles por el administrador. Nadie puede tocar lo de otra persona (403, CA-07). Hay nueva migración 003 y **3 usuarios demo** (contraseña `Demo1234`). Todo está documentado en Swagger. **Probado:** `npm test`, 8 pruebas de la API correctas. | `backend/src/` (middlewares, utils, 6 controllers y 6 routes nuevos), `backend/pruebas/api.test.js`, `db/migrations/003_usuarios_waya.sql`, `db/seeds/003_usuarios_demo.sql`, `backend/README.md` | `9bf3a63` |
+| 21:06 | **Paso 10b, app (RF-01, RF-05 a RF-12):** **Perfil** con iniciar sesión, crear cuenta, favoritos y cerrar sesión, y la sesión guardada en **DataStore**. **Itinerarios**: lista, crear, eliminar, cambiar el orden con ▲▼, quitar, editar y "Ver ruta en Google Maps". En la **ficha**: corazón de favorito, "Agregar a itinerario" y **reseñas** con estrellas y promedio. En el **Inicio**: "Recomendados para ti". En el **Mapa**: "Mostrar mi ubicación", que pide el permiso solo en ese momento y lo explica antes (RNF-05). Si se niega, el mapa sigue funcionando. Un interceptor de OkHttp agrega el token a cada petición. Se borró la pantalla "Próximamente". **Probado en el emulador:** login con error y sin error, favorito, itinerario con 2 lugares, cambio de orden que sigue igual tras cerrar y abrir la app, reseña que cambia el promedio de 4.5 a 4.3, permiso negado y cerrar sesión. Además, 14 pruebas unitarias correctas (7 nuevas en `ValidacionesTest`). | `data/` (modelos, `SesionLocal`, `Errores`, 4 repositorios nuevos), `WayaAplicacion.kt`, `ui/perfil/`, `ui/itinerarios/`, `ui/comun/Validaciones.kt`, `ui/detalle/`, `ui/mapa/MapaScreen.kt`, `ui/bienvenida/`, `ui/navegacion/`, `AndroidManifest.xml` | `6d93670` |
+| 21:10 | **Documentos:** README principal con los pasos para levantar todo (CA-10). **Manual de usuario** con 12 capturas del emulador. **Guía para la exposición:** guion de la demo, preguntas técnicas con respuesta y cambios en vivo para practicar. `ARQUITECTURA.md` actualizada. | `README.md`, `docs/MANUAL_DE_USUARIO.md`, `docs/manual/*.jpg`, `docs/GUIA_EXPOSICION.md`, `docs/ARQUITECTURA.md` | (este commit) |
+
+**Pendiente:**
+- **Key de Google Maps** en `app/local.properties` (sin ella el mapa sale en gris).
+- **Prototipo a mano** y **prototipo con software** para el informe; se pueden usar las capturas de `docs/manual/` como base.
+- Como mejora: Hilt, ruta dibujada con Routes API y pantallas de administración dentro de la app (hoy se hacen desde Swagger).
+
+**Práctica para la exposición:** ver `docs/GUIA_EXPOSICION.md`, sección 4.
