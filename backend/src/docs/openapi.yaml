@@ -11,9 +11,63 @@ servers:
 
 tags:
   - name: Lugares
+  - name: Sesión
+  - name: Favoritos
+  - name: Itinerarios
+  - name: Reseñas
+  - name: Recomendaciones
+  - name: Administración
 
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: >
+        Token que devuelve /auth/login. En Swagger: botón "Authorize" y pegar solo el token.
+        Usuarios demo (contraseña Demo1234): turista@waya.pe, negocio@waya.pe, admin@waya.pe
+
   schemas:
+    Sesion:
+      type: object
+      properties:
+        token: { type: string }
+        usuario:
+          type: object
+          properties:
+            id: { type: string, format: uuid }
+            nombre: { type: string, example: Turista Demo }
+            email: { type: string, example: turista@waya.pe }
+            rol: { type: string, enum: [registered_user, business_manager, administrator] }
+    Itinerario:
+      type: object
+      properties:
+        id: { type: integer, example: 1 }
+        titulo: { type: string, example: Día 1 en Puno }
+        fecha: { type: string, nullable: true, example: '2026-12-20' }
+        lugares:
+          type: array
+          description: Lugares en el orden de visita
+          items: { $ref: '#/components/schemas/Lugar' }
+    Resena:
+      type: object
+      properties:
+        id: { type: integer }
+        puntuacion: { type: integer, minimum: 1, maximum: 5 }
+        comentario: { type: string }
+        estado: { type: string, enum: [publicada, oculta] }
+        autor: { type: string }
+        fecha: { type: string, example: 13/12/2026 }
+        esMia: { type: boolean }
+    ResumenResenas:
+      type: object
+      properties:
+        promedio: { type: number, nullable: true, example: 4.5 }
+        total: { type: integer, example: 2 }
+        resenas:
+          type: array
+          items: { $ref: '#/components/schemas/Resena' }
     Lugar:
       type: object
       properties:
@@ -81,3 +135,342 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
+    put:
+      tags: [Lugares]
+      summary: Actualiza datos de un lugar (responsable de ese negocio o administrador)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, example: 6 } }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                descripcion: { type: string }
+                direccion: { type: string }
+                horario: { type: string, example: 'Lun a sáb, 12:00 a 21:00' }
+                telefono: { type: string }
+                recomendaciones: { type: string }
+      responses:
+        '200': { description: Lugar actualizado }
+        '400': { description: Datos inválidos }
+        '401': { description: Sin sesión }
+        '403': { description: No es su negocio o no tiene el rol }
+
+  /lugares/{id}/resenas:
+    get:
+      tags: [Reseñas]
+      summary: Promedio y reseñas de un lugar (token opcional)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, example: 1 } }
+      responses:
+        '200':
+          description: Resumen
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ResumenResenas' }
+    post:
+      tags: [Reseñas]
+      summary: Crea o edita la reseña del usuario (una por lugar)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, example: 1 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [puntuacion, comentario]
+              properties:
+                puntuacion: { type: integer, minimum: 1, maximum: 5, example: 5 }
+                comentario: { type: string, minLength: 3, maxLength: 500, example: Hermoso lugar }
+      responses:
+        '201':
+          description: Resumen actualizado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ResumenResenas' }
+        '400': { description: Puntuación o comentario inválidos }
+        '401': { description: Sin sesión }
+
+  /resenas/{id}:
+    delete:
+      tags: [Reseñas]
+      summary: Elimina una reseña (su autor o el administrador)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '204': { description: Eliminada }
+        '403': { description: No es su reseña }
+        '404': { description: No existe }
+
+  /resenas/{id}/estado:
+    patch:
+      tags: [Reseñas]
+      summary: Modera una reseña (solo administrador)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                estado: { type: string, enum: [publicada, oculta] }
+      responses:
+        '200': { description: Estado cambiado }
+        '403': { description: No es administrador }
+
+  /auth/registro:
+    post:
+      tags: [Sesión]
+      summary: Crea una cuenta (rol usuario registrado)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nombre, email, password]
+              properties:
+                nombre: { type: string, example: Ana Quispe }
+                email: { type: string, example: ana@correo.com }
+                password: { type: string, minLength: 6, example: secreto1 }
+      responses:
+        '201':
+          description: Cuenta creada (ya devuelve el token)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Sesion' }
+        '400': { description: Datos inválidos }
+        '409': { description: El correo ya está registrado }
+
+  /auth/login:
+    post:
+      tags: [Sesión]
+      summary: Inicia sesión y devuelve el token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, example: turista@waya.pe }
+                password: { type: string, example: Demo1234 }
+      responses:
+        '200':
+          description: Sesión iniciada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Sesion' }
+        '401': { description: Correo o contraseña incorrectos }
+
+  /auth/perfil:
+    get:
+      tags: [Sesión]
+      summary: Datos del usuario de la sesión
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Perfil }
+        '401': { description: Sin sesión }
+
+  /favoritos:
+    get:
+      tags: [Favoritos]
+      summary: Lugares favoritos del usuario
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Lista de lugares
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Lugar' }
+        '401': { description: Sin sesión }
+
+  /favoritos/{lugarId}:
+    post:
+      tags: [Favoritos]
+      summary: Guarda un lugar en favoritos
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: lugarId, in: path, required: true, schema: { type: integer, example: 1 } }
+      responses:
+        '201': { description: Guardado }
+        '404': { description: El lugar no existe }
+    delete:
+      tags: [Favoritos]
+      summary: Quita un lugar de favoritos
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: lugarId, in: path, required: true, schema: { type: integer, example: 1 } }
+      responses:
+        '200': { description: Quitado }
+
+  /itinerarios:
+    get:
+      tags: [Itinerarios]
+      summary: Itinerarios del usuario, con sus lugares en orden
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Lista
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Itinerario' }
+    post:
+      tags: [Itinerarios]
+      summary: Crea un itinerario
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [titulo]
+              properties:
+                titulo: { type: string, example: Día 1 en Puno }
+                fecha: { type: string, nullable: true, example: '2026-12-20' }
+      responses:
+        '201':
+          description: Creado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Itinerario' }
+        '400': { description: Título vacío o fecha inválida }
+
+  /itinerarios/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer } }
+    get:
+      tags: [Itinerarios]
+      summary: Un itinerario propio
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: El itinerario }
+        '403': { description: Es de otra persona }
+        '404': { description: No existe }
+    put:
+      tags: [Itinerarios]
+      summary: Edita título y fecha
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                titulo: { type: string }
+                fecha: { type: string, nullable: true }
+      responses:
+        '200': { description: Editado }
+        '403': { description: Es de otra persona }
+    delete:
+      tags: [Itinerarios]
+      summary: Elimina el itinerario
+      security: [{ bearerAuth: [] }]
+      responses:
+        '204': { description: Eliminado }
+        '403': { description: Es de otra persona }
+
+  /itinerarios/{id}/lugares:
+    post:
+      tags: [Itinerarios]
+      summary: Agrega un lugar al final del itinerario
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                lugarId: { type: integer, example: 1 }
+      responses:
+        '201': { description: Agregado (devuelve el itinerario) }
+        '409': { description: Ya estaba en el itinerario }
+
+  /itinerarios/{id}/lugares/{lugarId}:
+    delete:
+      tags: [Itinerarios]
+      summary: Quita un lugar del itinerario
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+        - { name: lugarId, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: Quitado (devuelve el itinerario) }
+
+  /itinerarios/{id}/orden:
+    put:
+      tags: [Itinerarios]
+      summary: Cambia el orden de los lugares
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                lugares:
+                  type: array
+                  items: { type: integer }
+                  example: [2, 1]
+      responses:
+        '200': { description: Nuevo orden (devuelve el itinerario) }
+        '400': { description: La lista no tiene los mismos lugares }
+
+  /recomendaciones:
+    get:
+      tags: [Recomendaciones]
+      summary: Hasta 5 lugares recomendados (token opcional)
+      description: >
+        Con sesión y favoritos: lugares de las mismas categorías que sus favoritos.
+        Sin sesión o sin favoritos: los mejor valorados.
+      responses:
+        '200': { description: Lista de lugares con el campo "motivo" }
+
+  /admin/usuarios:
+    get:
+      tags: [Administración]
+      summary: Lista los usuarios y sus roles (solo administrador)
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Usuarios }
+        '403': { description: No es administrador }
+
+  /admin/usuarios/{id}/rol:
+    put:
+      tags: [Administración]
+      summary: Cambia el rol de un usuario (solo administrador)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                rol: { type: string, enum: [registered_user, business_manager, administrator] }
+      responses:
+        '200': { description: Rol cambiado }
+        '403': { description: No es administrador }
