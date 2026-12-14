@@ -69,6 +69,9 @@ dependencies {
     implementation(libs.squareup.retrofit)
     implementation(libs.squareup.retrofit.converter.gson)
 
+    // DataStore: guarda la sesión para no pedir login cada vez (Paso 10b)
+    implementation(libs.androidx.datastore.preferences)
+
     // Google Maps (Paso 8, RF-05)
     implementation(libs.google.maps.compose)
     implementation(libs.google.play.services.maps)

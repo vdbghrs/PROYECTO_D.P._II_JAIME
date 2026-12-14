@@ -14,10 +14,14 @@ object Rutas {
     const val DETALLE = "detalle/{lugarId}"   // {lugarId} se reemplaza por el número
     const val MAPA = "mapa"
     const val ITINERARIOS = "itinerarios"
+    const val ITINERARIO_DETALLE = "itinerario/{itinerarioId}"
     const val PERFIL = "perfil"
 
     // Arma la ruta real del detalle, por ejemplo "detalle/3"
     fun detalle(lugarId: Int) = "detalle/$lugarId"
+
+    // Arma la ruta real del detalle de un itinerario, por ejemplo "itinerario/2"
+    fun itinerario(itinerarioId: Int) = "itinerario/$itinerarioId"
 }
 
 // Una pestaña de la barra inferior: su ruta, el texto y el ícono.
@@ -32,5 +36,5 @@ val pestanas = listOf(
     Pestana(Rutas.INICIO, "Inicio", Icons.Filled.Home),
     Pestana(Rutas.MAPA, "Mapa", Icons.Filled.Place),                  // Módulo 4, RF-05
     Pestana(Rutas.ITINERARIOS, "Itinerarios", Icons.Filled.DateRange), // Módulo 5, RF-07
-    Pestana(Rutas.PERFIL, "Perfil", Icons.Filled.Person)              // Módulo 1
+    Pestana(Rutas.PERFIL, "Perfil", Icons.Filled.Person)              // Módulo 1, RF-01, RF-09
 )

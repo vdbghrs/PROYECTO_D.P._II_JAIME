@@ -2,18 +2,23 @@ package com.waya.app.ui.bienvenida
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.waya.app.data.model.Lugar
 import com.waya.app.data.repository.LugarRepository
 import com.waya.app.data.repository.LugarRepositoryRemoto
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 // Los estados posibles de la pantalla (RF-15 del PDF: cargando, vacío, error y éxito)
 sealed interface BienvenidaUiState {
     data object Cargando : BienvenidaUiState
     data object Vacio : BienvenidaUiState
-    data class Exito(val cantidadLugares: Int) : BienvenidaUiState
+    data class Exito(
+        val cantidadLugares: Int,
+        val recomendados: List<Lugar> = emptyList()   // RF-12
+    ) : BienvenidaUiState
     data class Error(val mensaje: String) : BienvenidaUiState
 }
 
@@ -39,6 +44,22 @@ class BienvenidaViewModel(
                 else BienvenidaUiState.Exito(lugares.size)
             } catch (e: Exception) {
                 BienvenidaUiState.Error("No se pudieron cargar los lugares")
+            }
+            cargarRecomendaciones()
+        }
+    }
+
+    // RF-12: con sesión dependen de los favoritos, por eso se recargan al volver a Inicio.
+    // Si fallan, simplemente no se muestran: no impiden usar la app.
+    fun cargarRecomendaciones() {
+        viewModelScope.launch {
+            try {
+                val recomendados = repositorio.obtenerRecomendaciones()
+                _uiState.update { estado ->
+                    if (estado is BienvenidaUiState.Exito) estado.copy(recomendados = recomendados)
+                    else estado
+                }
+            } catch (_: Exception) {
             }
         }
     }

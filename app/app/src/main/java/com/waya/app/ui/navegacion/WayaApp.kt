@@ -20,9 +20,11 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.waya.app.ui.bienvenida.BienvenidaScreen
 import com.waya.app.ui.detalle.DetalleScreen
+import com.waya.app.ui.itinerarios.ItinerarioDetalleScreen
+import com.waya.app.ui.itinerarios.ItinerariosScreen
 import com.waya.app.ui.lugares.LugaresScreen
 import com.waya.app.ui.mapa.MapaScreen
-import com.waya.app.ui.proximamente.ProximamenteScreen
+import com.waya.app.ui.perfil.PerfilScreen
 
 // Estructura principal de la app: barra inferior + pantalla actual.
 @Composable
@@ -67,9 +69,18 @@ fun BarraInferior(navController: NavHostController) {
 }
 
 // La lista y el detalle se abren desde Inicio, así que marcan la pestaña Inicio.
+// El detalle de un itinerario marca la pestaña Itinerarios.
 private fun pestanaDeRuta(ruta: String?): String? = when (ruta) {
     Rutas.LUGARES, Rutas.DETALLE -> Rutas.INICIO
+    Rutas.ITINERARIO_DETALLE -> Rutas.ITINERARIOS
     else -> ruta
+}
+
+// Cambia de pestaña igual que al tocar la barra inferior
+private fun NavHostController.irAPestana(ruta: String) = navigate(ruta) {
+    popUpTo(graph.findStartDestination().id) { saveState = true }
+    launchSingleTop = true
+    restoreState = true
 }
 
 // El mapa de la app: qué pantalla se dibuja para cada ruta.
@@ -81,7 +92,10 @@ fun WayaNavHost(navController: NavHostController, modifier: Modifier = Modifier)
         modifier = modifier
     ) {
         composable(Rutas.INICIO) {
-            BienvenidaScreen(onExplorar = { navController.navigate(Rutas.LUGARES) })
+            BienvenidaScreen(
+                onExplorar = { navController.navigate(Rutas.LUGARES) },
+                onLugarClick = { id -> navController.navigate(Rutas.detalle(id)) }
+            )
         }
 
         composable(Rutas.LUGARES) {
@@ -105,12 +119,28 @@ fun WayaNavHost(navController: NavHostController, modifier: Modifier = Modifier)
             MapaScreen(onLugarClick = { id -> navController.navigate(Rutas.detalle(id)) })
         }
 
+        // Módulo 5 (RF-07, RF-08): itinerarios del usuario
         composable(Rutas.ITINERARIOS) {
-            ProximamenteScreen("Itinerarios", "Aquí podrás planificar tus visitas por fecha y orden.")
+            ItinerariosScreen(
+                onItinerarioClick = { id -> navController.navigate(Rutas.itinerario(id)) },
+                onIrAPerfil = { navController.irAPestana(Rutas.PERFIL) }
+            )
         }
 
+        composable(
+            route = Rutas.ITINERARIO_DETALLE,
+            arguments = listOf(navArgument("itinerarioId") { type = NavType.IntType })
+        ) { entrada ->
+            ItinerarioDetalleScreen(
+                itinerarioId = entrada.arguments?.getInt("itinerarioId") ?: 0,
+                onLugarClick = { id -> navController.navigate(Rutas.detalle(id)) },
+                onVolver = { navController.popBackStack() }
+            )
+        }
+
+        // Módulo 1 (RF-01) y favoritos (RF-09)
         composable(Rutas.PERFIL) {
-            ProximamenteScreen("Perfil", "Aquí podrás iniciar sesión y ver tus favoritos.")
+            PerfilScreen(onLugarClick = { id -> navController.navigate(Rutas.detalle(id)) })
         }
     }
 }

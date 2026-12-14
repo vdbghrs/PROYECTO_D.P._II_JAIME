@@ -31,5 +31,7 @@ data class Lugar(
     val ultimaActualizacion: String,
     // true = dato de referencia sin verificar en el lugar (PDF: los datos
     // de muestra deben identificarse como tales)
-    val esDatoDeReferencia: Boolean = true
+    val esDatoDeReferencia: Boolean = true,
+    // Solo en recomendaciones (RF-12): por qué se recomienda, p. ej. "Mejor valorado"
+    val motivo: String? = null
 )

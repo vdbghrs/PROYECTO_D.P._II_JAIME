@@ -13,6 +13,9 @@ interface LugarRepository {
 
     // Devuelve un lugar por su id, o null si no existe
     suspend fun obtenerLugar(id: Int): Lugar?
+
+    // RF-12: lugares recomendados (con sesión, según los favoritos del usuario)
+    suspend fun obtenerRecomendaciones(): List<Lugar>
 }
 
 // Implementación que pide los datos al backend con Retrofit (Paso 9b).
@@ -28,6 +31,8 @@ class LugarRepositoryRemoto(
         } catch (e: HttpException) {
             if (e.code() == 404) null else throw e   // 404 = el lugar no existe
         }
+
+    override suspend fun obtenerRecomendaciones(): List<Lugar> = api.obtenerRecomendaciones()
 }
 
 // Implementación con datos de prueba (sin internet).
@@ -37,4 +42,9 @@ class LugarRepositoryPrueba : LugarRepository {
 
     override suspend fun obtenerLugar(id: Int): Lugar? =
         lugaresDePrueba.find { it.id == id }
+
+    // Sin backend: los 5 con mejor calificación (la misma regla del backend para visitantes)
+    override suspend fun obtenerRecomendaciones(): List<Lugar> =
+        lugaresDePrueba.sortedByDescending { it.calificacion }.take(5)
+            .map { it.copy(motivo = "Mejor valorado") }
 }

@@ -1,0 +1,103 @@
+package com.waya.app.ui.perfil
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.waya.app.Contenedor
+import com.waya.app.data.model.Lugar
+import com.waya.app.data.model.Usuario
+import com.waya.app.data.remote.mensajeDeError
+import com.waya.app.data.repository.FavoritoRepository
+import com.waya.app.data.repository.SesionRepository
+import com.waya.app.ui.comun.validarLogin
+import com.waya.app.ui.comun.validarRegistro
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+// Lo que el usuario escribe en el formulario de inicio de sesión / registro.
+data class FormularioSesion(
+    val esRegistro: Boolean = false,      // false = Iniciar sesión, true = Crear cuenta
+    val nombre: String = "",
+    val email: String = "",
+    val password: String = "",
+    val confirmacion: String = "",
+    val enviando: Boolean = false,
+    val error: String? = null
+)
+
+// Estados de la lista de favoritos (RF-15)
+sealed interface FavoritosUiState {
+    data object Cargando : FavoritosUiState
+    data object Vacio : FavoritosUiState
+    data class Exito(val lugares: List<Lugar>) : FavoritosUiState
+    data class Error(val mensaje: String) : FavoritosUiState
+}
+
+// Pestaña Perfil: sesión (RF-01) y favoritos (RF-09).
+class PerfilViewModel(
+    private val sesion: SesionRepository = Contenedor.sesion,
+    private val favoritos: FavoritoRepository = FavoritoRepository()
+) : ViewModel() {
+
+    val usuario: StateFlow<Usuario?> = sesion.usuario
+
+    private val _formulario = MutableStateFlow(FormularioSesion())
+    val formulario: StateFlow<FormularioSesion> = _formulario.asStateFlow()
+
+    private val _favoritos = MutableStateFlow<FavoritosUiState>(FavoritosUiState.Cargando)
+    val favoritosUiState: StateFlow<FavoritosUiState> = _favoritos.asStateFlow()
+
+    // ---- Formulario ----
+    fun cambiarModo(esRegistro: Boolean) =
+        _formulario.update { FormularioSesion(esRegistro = esRegistro, email = it.email) }
+
+    fun cambiarNombre(valor: String) = _formulario.update { it.copy(nombre = valor, error = null) }
+    fun cambiarEmail(valor: String) = _formulario.update { it.copy(email = valor, error = null) }
+    fun cambiarPassword(valor: String) = _formulario.update { it.copy(password = valor, error = null) }
+    fun cambiarConfirmacion(valor: String) = _formulario.update { it.copy(confirmacion = valor, error = null) }
+
+    fun enviar() {
+        val f = _formulario.value
+        // Primero se valida en la app; el backend vuelve a validar (RNF-09)
+        val error = if (f.esRegistro) validarRegistro(f.nombre, f.email, f.password, f.confirmacion)
+        else validarLogin(f.email, f.password)
+        if (error != null) {
+            _formulario.update { it.copy(error = error) }
+            return
+        }
+
+        _formulario.update { it.copy(enviando = true, error = null) }
+        viewModelScope.launch {
+            try {
+                if (f.esRegistro) sesion.registrarse(f.nombre, f.email, f.password)
+                else sesion.iniciarSesion(f.email, f.password)
+                _formulario.value = FormularioSesion()   // limpia el formulario
+                cargarFavoritos()
+            } catch (e: Exception) {
+                _formulario.update {
+                    it.copy(enviando = false, error = mensajeDeError(e, "No se pudo iniciar sesión"))
+                }
+            }
+        }
+    }
+
+    fun cerrarSesion() {
+        viewModelScope.launch { sesion.cerrarSesion() }
+    }
+
+    // ---- Favoritos ----
+    fun cargarFavoritos() {
+        if (usuario.value == null) return
+        _favoritos.value = FavoritosUiState.Cargando
+        viewModelScope.launch {
+            _favoritos.value = try {
+                val lista = favoritos.obtenerFavoritos()
+                if (lista.isEmpty()) FavoritosUiState.Vacio else FavoritosUiState.Exito(lista)
+            } catch (e: Exception) {
+                FavoritosUiState.Error(mensajeDeError(e, "No se pudieron cargar tus favoritos"))
+            }
+        }
+    }
+}

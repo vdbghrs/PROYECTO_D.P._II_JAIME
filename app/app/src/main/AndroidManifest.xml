@@ -5,7 +5,12 @@
     <!-- El mapa de Google necesita internet para descargar las imágenes del mapa -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- Ubicación (RF-06): se pide solo cuando el usuario toca "Mostrar mi ubicación" en el Mapa -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+
     <application
+        android:name=".WayaAplicacion"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
