@@ -60,7 +60,11 @@ com.waya.app
     │   └── DetalleViewModel.kt
     ├── proximamente/
     │   └── ProximamenteScreen.kt ← pantalla temporal de Mapa, Itinerarios y Perfil
-    └── theme/
+    └── theme/                   ← colores, letras y estilos comunes
+        ├── FormaGlobo.kt        ← forma de globo y BotonGlobo ("Volver a la lista")
+        └── FondoFoto.kt         ← fondo con foto de los Uros (bienvenida)
+
+res/drawable-nodpi/fondo_puno.jpg ← foto de los Uros: W. Bulach, Wikimedia Commons, CC BY-SA 4.0
 ```
 
 ## Búsqueda y filtros (RF-04, CA-02)
@@ -106,4 +110,5 @@ retrocede: detalle → lista → bienvenida.
 - **Modelo de datos:** `Lugar` ya distingue **atractivo** y **negocio** (`TipoLugar`) y tiene
   recomendaciones, dirección, horario, teléfono, fecha de última actualización y la marca de
   "dato de referencia" (decisiones tomadas a partir de la investigación de la problemática).
-  Faltan **imágenes**, que se añadirán al conectar el backend y la base de datos de `db/`.
+  Faltan las **imágenes de cada lugar**, que se añadirán al conectar el backend y la base de datos
+  de `db/`. Por ahora la única imagen es el fondo de la bienvenida (`fondo_puno.jpg`).
