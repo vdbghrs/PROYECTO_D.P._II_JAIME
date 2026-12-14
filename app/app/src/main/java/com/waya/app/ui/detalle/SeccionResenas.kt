@@ -54,7 +54,8 @@ fun SeccionResenas(
             else -> {
                 // RF-11: promedio calculado por el backend (solo reseñas publicadas)
                 Text(
-                    text = resumen.promedio?.let { "★ $it de 5 · ${resumen.total} reseñas" }
+                    text = resumen.promedio?.let { "★ $it de 5 · ${resumen.total} " +
+                        (if (resumen.total == 1) "reseña" else "reseñas") }
                         ?: "Todavía no hay reseñas. ¡Sé el primero!",
                     style = MaterialTheme.typography.titleMedium
                 )

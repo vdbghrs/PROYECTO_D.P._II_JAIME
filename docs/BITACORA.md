@@ -127,3 +127,17 @@ paso por paso.
 - **Prototipo a mano:** dibujarlo con la plantilla de `docs/prototipo/` y pegar las fotos en la sección 9 del informe.
 - Revisar los aportes de cada integrante (sección 13 del informe) y practicar con `docs/GUIA_EXPOSICION.md`.
 
+
+---
+
+## Sesión 6: 14/12/2026 (un día antes de la exposición)
+
+| Hora | Qué se hizo | Archivos | Commit |
+|---|---|---|---|
+| 08:32 | **Detalle de redacción en las reseñas (RF-11):** con una sola reseña la ficha decía "1 reseñas"; ahora dice "1 reseña" y, con más, "N reseñas". **Probado:** compila y las 25 pruebas unitarias son correctas. | `ui/detalle/SeccionResenas.kt` | (este commit) |
+
+**Pendiente:**
+- **Prototipo a mano:** dibujarlo con la plantilla de `docs/prototipo/` y pegar las fotos en la sección 9 del informe.
+- Revisar los aportes de cada integrante (sección 13 del informe).
+- Key de Google Maps (opcional: sin ella la app usa OpenStreetMap y OSRM).
+- Practicar con `docs/GUIA_EXPOSICION.md`.
