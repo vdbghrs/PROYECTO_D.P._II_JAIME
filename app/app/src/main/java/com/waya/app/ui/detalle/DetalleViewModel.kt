@@ -8,6 +8,7 @@ import com.waya.app.data.model.ResumenResenas
 import com.waya.app.data.model.Usuario
 import com.waya.app.data.remote.mensajeDeError
 import com.waya.app.data.repository.FavoritoRepository
+import com.waya.app.data.repository.GestionRepository
 import com.waya.app.data.repository.ItinerarioRepository
 import com.waya.app.data.repository.LugarRepository
 import com.waya.app.data.repository.ResenaRepository
@@ -34,7 +35,9 @@ data class AccionesDetalle(
     val resenas: ResumenResenas? = null,             // RF-10, RF-11
     val errorResenas: String? = null,
     val itinerarios: List<Itinerario>? = null,       // RF-08 (null = aún no se cargaron)
-    val mensaje: String? = null                      // aviso corto para el usuario
+    val mensaje: String? = null,                     // aviso corto para el usuario
+    val puedeEditar: Boolean = false,                // RF-13: es su negocio (o es admin)
+    val editando: Boolean = false                    // diálogo "Editar datos" abierto
 )
 
 // Pide al repositorio un lugar por su id y lo expone como estado (RF-02, RF-03).
@@ -46,7 +49,8 @@ class DetalleViewModel @Inject constructor(
     sesion: SesionRepository,
     private val favoritos: FavoritoRepository,
     private val resenas: ResenaRepository,
-    private val itinerarios: ItinerarioRepository
+    private val itinerarios: ItinerarioRepository,
+    private val gestion: GestionRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<DetalleUiState>(DetalleUiState.Cargando)
@@ -85,6 +89,47 @@ class DetalleViewModel @Inject constructor(
                 _acciones.update { it.copy(esFavorito = esFavorito) }
             } catch (_: Exception) {
                 // Si falla, el corazón queda vacío; no impide ver la ficha
+            }
+        }
+        // RF-13: ¿puede editar este lugar? (el backend lo vuelve a comprobar al guardar)
+        val rol = usuario.value?.rol
+        if (rol == "administrator" || rol == "business_manager") {
+            try {
+                val puede = gestion.misNegocios().any { it.id == id }
+                _acciones.update { it.copy(puedeEditar = puede) }
+            } catch (_: Exception) {
+                // Sin la lista de negocios simplemente no aparece el botón "Editar"
+            }
+        }
+    }
+
+    // ---- Editar datos del lugar (RF-13, RF-14) ----
+    fun abrirEdicion() = _acciones.update { it.copy(editando = true) }
+    fun cerrarEdicion() = _acciones.update { it.copy(editando = false) }
+
+    fun guardarCambiosLugar(lugarId: Int, cambios: Map<String, String>) {
+        viewModelScope.launch {
+            try {
+                val actualizado = gestion.actualizarLugar(lugarId, cambios)
+                _uiState.value = DetalleUiState.Exito(actualizado)
+                _acciones.update { it.copy(editando = false, mensaje = "Datos actualizados") }
+            } catch (e: Exception) {
+                avisar(mensajeDeError(e, "No se pudieron guardar los cambios"))
+            }
+        }
+    }
+
+    // ---- Moderar una reseña (RF-14, CA-08): solo el administrador ----
+    fun moderarResena(lugarId: Int, resenaId: Int, ocultar: Boolean) {
+        viewModelScope.launch {
+            try {
+                gestion.moderarResena(resenaId, ocultar)
+                val resumen = resenas.obtenerResumen(lugarId)
+                _acciones.update {
+                    it.copy(resenas = resumen, mensaje = if (ocultar) "Reseña ocultada" else "Reseña publicada")
+                }
+            } catch (e: Exception) {
+                avisar(mensajeDeError(e, "No se pudo moderar la reseña"))
             }
         }
     }

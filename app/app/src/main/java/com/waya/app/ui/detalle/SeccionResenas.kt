@@ -40,7 +40,9 @@ fun SeccionResenas(
     error: String?,
     haySesion: Boolean,
     onGuardar: (puntuacion: Int, comentario: String) -> Unit,
-    onEliminar: (resenaId: Int) -> Unit
+    onEliminar: (resenaId: Int) -> Unit,
+    esAdmin: Boolean = false,
+    onModerar: (resenaId: Int, ocultar: Boolean) -> Unit = { _, _ -> }
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         HorizontalDivider()
@@ -69,7 +71,12 @@ fun SeccionResenas(
                 }
 
                 resumen.resenas.forEach { resena ->
-                    TarjetaResena(resena, onEliminar = { onEliminar(resena.id) })
+                    TarjetaResena(
+                        resena,
+                        esAdmin = esAdmin,
+                        onEliminar = { onEliminar(resena.id) },
+                        onModerar = { ocultar -> onModerar(resena.id, ocultar) }
+                    )
                 }
             }
         }
@@ -129,7 +136,12 @@ private fun FormularioResena(
 }
 
 @Composable
-private fun TarjetaResena(resena: Resena, onEliminar: () -> Unit) {
+private fun TarjetaResena(
+    resena: Resena,
+    esAdmin: Boolean,
+    onEliminar: () -> Unit,
+    onModerar: (ocultar: Boolean) -> Unit
+) {
     Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -142,13 +154,23 @@ private fun TarjetaResena(resena: Resena, onEliminar: () -> Unit) {
         Text(resena.comentario, style = MaterialTheme.typography.bodyMedium)
         if (resena.estado == "oculta") {
             Text(
-                "Oculta por moderación: solo tú la ves",
+                if (esAdmin) "Oculta por moderación: el público no la ve"
+                else "Oculta por moderación: solo tú la ves",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error
             )
         }
-        if (resena.esMia) {
-            TextButton(onClick = onEliminar) { Text("Eliminar mi reseña") }
+        Row {
+            if (resena.esMia) {
+                TextButton(onClick = onEliminar) { Text("Eliminar mi reseña") }
+            }
+            // RF-14 / CA-08: el administrador oculta o vuelve a publicar
+            if (esAdmin) {
+                val oculta = resena.estado == "oculta"
+                TextButton(onClick = { onModerar(!oculta) }) {
+                    Text(if (oculta) "Volver a publicar" else "Ocultar reseña")
+                }
+            }
         }
     }
 }

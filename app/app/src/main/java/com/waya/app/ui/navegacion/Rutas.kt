@@ -16,6 +16,7 @@ object Rutas {
     const val ITINERARIOS = "itinerarios"
     const val ITINERARIO_DETALLE = "itinerario/{itinerarioId}"
     const val PERFIL = "perfil"
+    const val ADMIN_USUARIOS = "admin/usuarios"   // RF-14: solo administrador
 
     // Arma la ruta real del detalle, por ejemplo "detalle/3"
     fun detalle(lugarId: Int) = "detalle/$lugarId"

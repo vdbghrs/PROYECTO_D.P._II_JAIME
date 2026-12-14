@@ -18,6 +18,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.waya.app.ui.admin.AdminUsuariosScreen
 import com.waya.app.ui.bienvenida.BienvenidaScreen
 import com.waya.app.ui.detalle.DetalleScreen
 import com.waya.app.ui.itinerarios.ItinerarioDetalleScreen
@@ -73,6 +74,7 @@ fun BarraInferior(navController: NavHostController) {
 private fun pestanaDeRuta(ruta: String?): String? = when (ruta) {
     Rutas.LUGARES, Rutas.DETALLE -> Rutas.INICIO
     Rutas.ITINERARIO_DETALLE -> Rutas.ITINERARIOS
+    Rutas.ADMIN_USUARIOS -> Rutas.PERFIL
     else -> ruta
 }
 
@@ -140,7 +142,15 @@ fun WayaNavHost(navController: NavHostController, modifier: Modifier = Modifier)
 
         // Módulo 1 (RF-01) y favoritos (RF-09)
         composable(Rutas.PERFIL) {
-            PerfilScreen(onLugarClick = { id -> navController.navigate(Rutas.detalle(id)) })
+            PerfilScreen(
+                onLugarClick = { id -> navController.navigate(Rutas.detalle(id)) },
+                onAdministrar = { navController.navigate(Rutas.ADMIN_USUARIOS) }
+            )
+        }
+
+        // RF-14: gestión de usuarios y roles (el backend exige rol administrador)
+        composable(Rutas.ADMIN_USUARIOS) {
+            AdminUsuariosScreen(onVolver = { navController.popBackStack() })
         }
     }
 }

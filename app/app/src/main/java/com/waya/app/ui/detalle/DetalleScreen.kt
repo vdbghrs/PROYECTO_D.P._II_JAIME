@@ -12,6 +12,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material3.AlertDialog
@@ -29,6 +31,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -39,6 +44,10 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.waya.app.data.local.lugaresDePrueba
 import com.waya.app.data.model.Itinerario
 import com.waya.app.data.model.Lugar
+import com.waya.app.ui.comun.distanciaKm
+import com.waya.app.ui.comun.pedirUbicacionActual
+import com.waya.app.ui.comun.textoDistancia
+import com.waya.app.ui.comun.ultimaUbicacion
 import com.waya.app.ui.theme.BotonGlobo
 import com.waya.app.ui.theme.WayaTheme
 
@@ -57,6 +66,11 @@ fun DetalleScreen(
     val acciones by viewModel.acciones.collectAsStateWithLifecycle()
     val usuario by viewModel.usuario.collectAsStateWithLifecycle()
     val contexto = LocalContext.current
+    // Ubicación del usuario solo si ya dio el permiso en el Mapa (no se pide aquí)
+    var miUbicacion by remember(lugarId) { mutableStateOf(ultimaUbicacion(contexto)) }
+    LaunchedEffect(lugarId) {
+        if (miUbicacion == null) pedirUbicacionActual(contexto) { miUbicacion = it }
+    }
 
     // Avisos cortos (guardado en favoritos, error, etc.)
     LaunchedEffect(acciones.mensaje) {
@@ -78,8 +92,23 @@ fun DetalleScreen(
         onElegirItinerario = { viewModel.agregarAItinerario(it, lugarId) },
         onCerrarItinerarios = viewModel::cerrarItinerarios,
         onGuardarResena = { puntos, texto -> viewModel.guardarResena(lugarId, puntos, texto) },
-        onEliminarResena = { viewModel.eliminarResena(lugarId, it) }
+        onEliminarResena = { viewModel.eliminarResena(lugarId, it) },
+        miUbicacion = miUbicacion,
+        esAdmin = usuario?.rol == "administrator",
+        onEditar = viewModel::abrirEdicion,
+        onModerarResena = { id, ocultar -> viewModel.moderarResena(lugarId, id, ocultar) }
     )
+
+    // Diálogo para editar los datos (RF-13, RF-14)
+    val actual = estado
+    if (acciones.editando && actual is DetalleUiState.Exito) {
+        DialogoEditarLugar(
+            lugar = actual.lugar,
+            esAdmin = usuario?.rol == "administrator",
+            onGuardar = { cambios -> viewModel.guardarCambiosLugar(lugarId, cambios) },
+            onCerrar = viewModel::cerrarEdicion
+        )
+    }
 }
 
 // Solo dibuja según el estado.
@@ -96,7 +125,11 @@ fun DetalleContenido(
     onElegirItinerario: (Itinerario) -> Unit = {},
     onCerrarItinerarios: () -> Unit = {},
     onGuardarResena: (Int, String) -> Unit = { _, _ -> },
-    onEliminarResena: (Int) -> Unit = {}
+    onEliminarResena: (Int) -> Unit = {},
+    miUbicacion: Pair<Double, Double>? = null,
+    esAdmin: Boolean = false,
+    onEditar: () -> Unit = {},
+    onModerarResena: (Int, Boolean) -> Unit = { _, _ -> }
 ) {
     when (estado) {
         is DetalleUiState.Cargando -> Box(modifier.fillMaxSize(), Alignment.Center) {
@@ -130,7 +163,11 @@ fun DetalleContenido(
             onFavorito = onFavorito,
             onAgregarAItinerario = onAgregarAItinerario,
             onGuardarResena = onGuardarResena,
-            onEliminarResena = onEliminarResena
+            onEliminarResena = onEliminarResena,
+            miUbicacion = miUbicacion,
+            esAdmin = esAdmin,
+            onEditar = onEditar,
+            onModerarResena = onModerarResena
         )
     }
 
@@ -167,7 +204,11 @@ fun FichaLugar(
     onFavorito: () -> Unit = {},
     onAgregarAItinerario: () -> Unit = {},
     onGuardarResena: (Int, String) -> Unit = { _, _ -> },
-    onEliminarResena: (Int) -> Unit = {}
+    onEliminarResena: (Int) -> Unit = {},
+    miUbicacion: Pair<Double, Double>? = null,
+    esAdmin: Boolean = false,
+    onEditar: () -> Unit = {},
+    onModerarResena: (Int, Boolean) -> Unit = { _, _ -> }
 ) {
     Column(
         modifier = modifier
@@ -203,6 +244,17 @@ fun FichaLugar(
             style = MaterialTheme.typography.titleMedium
         )
 
+        // Distancia desde donde está el usuario (solo si dio permiso de ubicación)
+        miUbicacion?.let { (lat, lng) ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Filled.Place, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                Text(
+                    textoDistancia(distanciaKm(lat, lng, lugar.latitud, lugar.longitud)),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+        }
+
         Text(text = lugar.descripcion, style = MaterialTheme.typography.bodyLarge)
 
         // Solo se muestran los datos que el lugar tiene
@@ -232,6 +284,14 @@ fun FichaLugar(
             style = MaterialTheme.typography.bodySmall
         )
 
+        // RF-13 / RF-14: solo lo ve el responsable de este negocio o el administrador
+        if (acciones.puedeEditar) {
+            OutlinedButton(onClick = onEditar, modifier = Modifier.fillMaxWidth()) {
+                Icon(Icons.Filled.Edit, contentDescription = null)
+                Text("  Editar datos del lugar")
+            }
+        }
+
         // RF-08: agregar este lugar a un itinerario
         OutlinedButton(onClick = onAgregarAItinerario, modifier = Modifier.fillMaxWidth()) {
             Icon(Icons.Filled.DateRange, contentDescription = null)
@@ -244,7 +304,9 @@ fun FichaLugar(
             error = acciones.errorResenas,
             haySesion = haySesion,
             onGuardar = onGuardarResena,
-            onEliminar = onEliminarResena
+            onEliminar = onEliminarResena,
+            esAdmin = esAdmin,
+            onModerar = onModerarResena
         )
 
         BotonGlobo(onClick = onVolver) { Text("Volver") }

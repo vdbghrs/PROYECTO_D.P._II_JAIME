@@ -37,6 +37,25 @@ fun validarItinerario(titulo: String, fecha: String): String? = when {
     else -> null
 }
 
+// Cambio de contraseña (RF-01) y contraseña temporal del administrador
+fun validarCambioPassword(actual: String, nueva: String, confirmacion: String): String? = when {
+    actual.isEmpty() -> "Escribe tu contraseña actual"
+    nueva.length < 6 -> "La nueva contraseña debe tener al menos 6 caracteres"
+    nueva != confirmacion -> "Las contraseñas no coinciden"
+    nueva == actual -> "La nueva contraseña debe ser distinta de la actual"
+    else -> null
+}
+
+// Datos que edita el responsable de un negocio: ninguno puede quedar vacío
+fun validarDatosLugar(datos: Map<String, String>): String? {
+    val vacio = datos.entries.firstOrNull { it.value.isBlank() }
+    return when {
+        vacio != null -> "El campo \"${vacio.key}\" no puede quedar vacío"
+        datos.values.any { it.length > 1000 } -> "Cada campo puede tener hasta 1000 letras"
+        else -> null
+    }
+}
+
 private fun esFechaValida(fecha: String): Boolean {
     if (!FORMATO_FECHA.matches(fecha)) return false
     val (anio, mes, dia) = fecha.split("-").map { it.toInt() }

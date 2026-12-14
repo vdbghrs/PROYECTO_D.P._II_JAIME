@@ -1,5 +1,6 @@
 package com.waya.app.ui.perfil
 
+import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,6 +13,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -29,6 +31,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
@@ -37,6 +40,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.waya.app.data.local.lugaresDePrueba
 import com.waya.app.data.model.Lugar
+import com.waya.app.data.model.Negocio
 import com.waya.app.data.model.Usuario
 import com.waya.app.ui.theme.WayaTheme
 
@@ -44,6 +48,7 @@ import com.waya.app.ui.theme.WayaTheme
 @Composable
 fun PerfilScreen(
     onLugarClick: (Int) -> Unit,
+    onAdministrar: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: PerfilViewModel = hiltViewModel()
 ) {
@@ -53,7 +58,27 @@ fun PerfilScreen(
 
     // Cada vez que se abre la pestaña se recargan los favoritos
     // (el usuario pudo agregar o quitar alguno en el detalle).
-    LaunchedEffect(usuario) { viewModel.cargarFavoritos() }
+    LaunchedEffect(usuario) {
+        viewModel.cargarFavoritos()
+        viewModel.cargarNegocios()
+    }
+    val negocios by viewModel.negocios.collectAsStateWithLifecycle()
+    val dialogoPassword by viewModel.dialogoPassword.collectAsStateWithLifecycle()
+    val aviso by viewModel.aviso.collectAsStateWithLifecycle()
+    val contexto = LocalContext.current
+    LaunchedEffect(aviso) {
+        aviso?.let {
+            Toast.makeText(contexto, it, Toast.LENGTH_SHORT).show()
+            viewModel.avisoMostrado()
+        }
+    }
+    dialogoPassword?.let { errorServidor ->
+        DialogoCambiarPassword(
+            errorServidor = errorServidor.ifEmpty { null },
+            onGuardar = viewModel::cambiarPassword,
+            onCerrar = viewModel::cerrarCambioPassword
+        )
+    }
 
     val actual = usuario
     if (actual == null) {
@@ -74,7 +99,10 @@ fun PerfilScreen(
             onLugarClick = onLugarClick,
             onReintentar = viewModel::cargarFavoritos,
             onCerrarSesion = viewModel::cerrarSesion,
-            modifier = modifier
+            modifier = modifier,
+            negocios = negocios,
+            onCambiarPassword = viewModel::abrirCambioPassword,
+            onAdministrar = onAdministrar
         )
     }
 }
@@ -184,7 +212,10 @@ fun PerfilContenido(
     onLugarClick: (Int) -> Unit,
     onReintentar: () -> Unit,
     onCerrarSesion: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    negocios: List<Negocio> = emptyList(),
+    onCambiarPassword: () -> Unit = {},
+    onAdministrar: () -> Unit = {}
 ) {
     Column(
         modifier = modifier
@@ -197,6 +228,35 @@ fun PerfilContenido(
         Text(usuario.email, style = MaterialTheme.typography.bodyMedium)
         Text(usuario.rolEnEspanol, style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.primary)
+
+        // RF-14: el administrador gestiona usuarios y roles desde aquí
+        if (usuario.rol == "administrator") {
+            Button(onClick = onAdministrar, modifier = Modifier.fillMaxWidth()) {
+                Text("Administrar usuarios")
+            }
+            Text(
+                "Para moderar una reseña o editar un lugar, ábrelo desde Inicio: verás los botones de administrador.",
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
+
+        // RF-13: negocios que este responsable puede editar
+        if (negocios.isNotEmpty()) {
+            Text("Mis negocios", style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.padding(top = 12.dp))
+            negocios.forEach { negocio ->
+                Card(Modifier.fillMaxWidth().clickable { onLugarClick(negocio.id) }) {
+                    Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Icon(Icons.Filled.Edit, contentDescription = null)
+                        Column {
+                            Text(negocio.nombre, style = MaterialTheme.typography.titleMedium)
+                            Text("Toca para ver y editar sus datos", style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                }
+            }
+        }
 
         Text("Mis favoritos", style = MaterialTheme.typography.titleLarge,
             modifier = Modifier.padding(top = 12.dp))
@@ -218,8 +278,13 @@ fun PerfilContenido(
         }
 
         OutlinedButton(
-            onClick = onCerrarSesion,
+            onClick = onCambiarPassword,
             modifier = Modifier.fillMaxWidth().padding(top = 16.dp)
+        ) { Text("Cambiar contraseña") }
+
+        OutlinedButton(
+            onClick = onCerrarSesion,
+            modifier = Modifier.fillMaxWidth()
         ) { Text("Cerrar sesión") }
     }
 }

@@ -3,9 +3,11 @@ package com.waya.app.ui.perfil
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.waya.app.data.model.Lugar
+import com.waya.app.data.model.Negocio
 import com.waya.app.data.model.Usuario
 import com.waya.app.data.remote.mensajeDeError
 import com.waya.app.data.repository.FavoritoRepository
+import com.waya.app.data.repository.GestionRepository
 import com.waya.app.data.repository.SesionRepository
 import com.waya.app.ui.comun.validarLogin
 import com.waya.app.ui.comun.validarRegistro
@@ -40,7 +42,8 @@ sealed interface FavoritosUiState {
 @HiltViewModel
 class PerfilViewModel @Inject constructor(
     private val sesion: SesionRepository,
-    private val favoritos: FavoritoRepository
+    private val favoritos: FavoritoRepository,
+    private val gestion: GestionRepository
 ) : ViewModel() {
 
     val usuario: StateFlow<Usuario?> = sesion.usuario
@@ -87,6 +90,44 @@ class PerfilViewModel @Inject constructor(
 
     fun cerrarSesion() {
         viewModelScope.launch { sesion.cerrarSesion() }
+    }
+
+    // ---- Mis negocios (RF-13): solo para el responsable de negocio ----
+    private val _negocios = MutableStateFlow<List<Negocio>>(emptyList())
+    val negocios: StateFlow<List<Negocio>> = _negocios.asStateFlow()
+
+    fun cargarNegocios() {
+        if (usuario.value?.rol != "business_manager") {
+            _negocios.value = emptyList()
+            return
+        }
+        viewModelScope.launch {
+            _negocios.value = try { gestion.misNegocios() } catch (_: Exception) { emptyList() }
+        }
+    }
+
+    // ---- Cambiar contraseña (RF-01) ----
+    // null = diálogo cerrado; "" = abierto sin error; otro texto = error del servidor
+    private val _dialogoPassword = MutableStateFlow<String?>(null)
+    val dialogoPassword: StateFlow<String?> = _dialogoPassword.asStateFlow()
+
+    private val _aviso = MutableStateFlow<String?>(null)
+    val aviso: StateFlow<String?> = _aviso.asStateFlow()
+
+    fun abrirCambioPassword() { _dialogoPassword.value = "" }
+    fun cerrarCambioPassword() { _dialogoPassword.value = null }
+    fun avisoMostrado() { _aviso.value = null }
+
+    fun cambiarPassword(actual: String, nueva: String) {
+        viewModelScope.launch {
+            try {
+                gestion.cambiarPassword(actual, nueva)
+                _dialogoPassword.value = null
+                _aviso.value = "Contraseña actualizada"
+            } catch (e: Exception) {
+                _dialogoPassword.value = mensajeDeError(e, "No se pudo cambiar la contraseña")
+            }
+        }
     }
 
     // ---- Favoritos ----
