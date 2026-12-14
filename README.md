@@ -1,8 +1,11 @@
 # PROYECTO_D.P._II_JAIME
 APP MOVIL DE EL CURSO DE DESARROLLO DE PLATAFORMAS 2
 
+LUGARES TURISTICOS EXPLORADOS Y VISUALIZADOS EN PUNO
+
 ## ExplorePuno: base de datos local
- LUGARES TURISTICOS EXPLORADOS Y VISUALIZADOS EN PUNO
+
+El repositorio actualmente contiene la documentación inicial del curso, sin backend ni motor de base de datos configurado. El esquema inicial usa PostgreSQL 16 y Docker Compose. PostgreSQL ofrece claves foráneas, restricciones e índices para las relaciones del catálogo turístico; Compose permite ejecutar la base local sin instalar un servidor ni acoplarla a una futura aplicación Android.
 
 ### Requisitos
 
