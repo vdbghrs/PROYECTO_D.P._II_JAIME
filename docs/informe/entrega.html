@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Informe Waya – Grupo 07</title>
+<!-- Fuente del PDF Waya_Informe_Entrega_Grupo07.pdf.
+     Para regenerarlo: abrir en Edge y "Imprimir > Guardar como PDF", o
+     msedge --headless --print-to-pdf=Waya_Informe_Entrega_Grupo07.pdf --no-pdf-header-footer entrega.html
+     Las fotos del prototipo a mano van en ../prototipo/mano/hoja1.jpg y hoja2.jpg -->
+<style>
+  @page { size: A4; margin: 18mm 16mm 16mm 16mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Calibri, Arial, sans-serif; font-size: 10.5pt; color: #1f2430; line-height: 1.45; margin: 0; }
+  h1 { font-size: 18pt; color: #2f4374; border-bottom: 2px solid #2f4374; padding-bottom: 4px; margin: 0 0 10px; }
+  h2 { font-size: 12.5pt; color: #2f4374; margin: 14px 0 6px; }
+  p { margin: 0 0 7px; text-align: justify; }
+  .pagina { page-break-before: always; }
+  .portada { height: 255mm; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .portada .uni { font-size: 13pt; font-weight: 700; margin-top: 8mm; }
+  .portada .fac { font-size: 10.5pt; }
+  .portada .curso { margin-top: 22mm; font-size: 12pt; font-weight: 700; letter-spacing: 1px; }
+  .portada .titulo { margin-top: 10mm; font-size: 34pt; font-weight: 700; color: #2f4374; }
+  .portada .sub { font-size: 13pt; color: #4b5568; }
+  .portada .tipo { margin-top: 6mm; font-size: 12pt; font-weight: 600; }
+  .portada table { margin-top: 16mm; width: 80%; }
+  .portada .pie { margin-top: auto; font-size: 11pt; }
+  table { border-collapse: collapse; width: 100%; margin: 4px 0 10px; font-size: 9.8pt; }
+  th, td { border: 1px solid #c5cbd8; padding: 5px 7px; text-align: left; vertical-align: top; }
+  th { background: #e8ecf5; color: #2f4374; }
+  .indice td { border: none; border-bottom: 1px dotted #9aa3b5; padding: 6px 4px; font-size: 11pt; }
+  .foto-mano { border: 2px dashed #8a93a8; border-radius: 6px; height: 105mm; display: flex; align-items: center; justify-content: center; color: #6b7385; font-size: 11pt; text-align: center; position: relative; margin-bottom: 4px; overflow: hidden; }
+  .foto-mano img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #fff; }
+  .cap { font-size: 9pt; color: #4b5568; text-align: center; font-style: italic; margin: 2px 0 10px; }
+  .lamina { width: 100%; max-height: 205mm; object-fit: contain; display: block; margin: 0 auto; border: 1px solid #c5cbd8; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .grid4 img { width: 34mm; border: 1px solid #c5cbd8; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 14px; margin: 6px 0; }
+  .shot { break-inside: avoid; text-align: center; }
+  .shot img { width: 46mm; border: 1px solid #c5cbd8; border-radius: 6px; }
+  .shot .cap { margin: 2px 0 0; }
+  .repo { display: flex; gap: 14px; align-items: center; border: 1px solid #c5cbd8; border-radius: 8px; padding: 10px 14px; background: #f5f7fb; margin: 6px 0 12px; }
+  .repo img { width: 34mm; }
+  .repo .url { font-size: 13pt; font-weight: 700; color: #2f4374; word-break: break-all; }
+  code { font-family: Consolas, monospace; font-size: 9.3pt; background: #eef1f6; padding: 0 3px; border-radius: 3px; }
+  ol, ul { margin: 0 0 8px; padding-left: 20px; }
+  li { margin-bottom: 2px; }
+  .nota { border-left: 4px solid #2f4374; background: #f5f7fb; padding: 6px 10px; font-size: 9.8pt; margin: 6px 0 10px; }
+  .evitar { break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<!-- ============ PORTADA ============ -->
+<section class="portada">
+  <div class="uni">UNIVERSIDAD NACIONAL DEL ALTIPLANO – PUNO</div>
+  <div class="fac">Facultad de Ingeniería Mecánica Eléctrica, Electrónica y Sistemas (FIMEES)</div>
+  <div class="fac">Escuela Profesional de Ingeniería de Sistemas</div>
+  <div class="curso">DESARROLLO DE PLATAFORMAS II</div>
+  <div class="titulo">WAYA</div>
+  <div class="sub">(ExplorePuno) — Guía turística para descubrir y planificar visitas en Puno</div>
+  <div class="tipo">INFORME DEL PROYECTO FINAL</div>
+  <table>
+    <tr><th style="width:38%">Docente</th><td>Ing. Miguel Romilio Aceituno Rojo</td></tr>
+    <tr><th>Semestre / sección</th><td>IV – B</td></tr>
+    <tr><th>Grupo</th><td>Grupo 07</td></tr>
+    <tr><th>Integrantes</th><td>Machaca Quispe, Elfer Jaime<br>Cutipa Nina, Vanesa May<br>Pandia, Marconi Melvin</td></tr>
+    <tr><th>Código fuente</th><td>https://github.com/vdbghrs/PROYECTO_D.P._II_JAIME</td></tr>
+    <tr><th>Fecha de sustentación</th><td>15 de diciembre de 2026</td></tr>
+  </table>
+  <div class="pie">Puno – Perú, 2026</div>
+</section>
+
+<!-- ============ CONTENIDO ============ -->
+<section class="pagina">
+  <h1>Contenido</h1>
+  <table class="indice">
+    <tr><td>Presentación</td></tr>
+    <tr><td>1. Prototipo a mano</td></tr>
+    <tr><td>2. Prototipo con software</td></tr>
+    <tr><td>3. Código fuente (GitHub, repositorio público)</td></tr>
+    <tr><td>4. Manual de usuario</td></tr>
+  </table>
+
+  <h2>Presentación</h2>
+  <p><b>Waya</b> (nuestra versión de ExplorePuno) es una aplicación móvil Android que reúne los atractivos
+  turísticos y negocios de Puno, los muestra en una lista y en un mapa, permite armar itinerarios de visita
+  con la ruta óptima y compartir opiniones con calificaciones y reseñas.</p>
+  <table>
+    <tr><th style="width:30%">Parte</th><th>Tecnología</th></tr>
+    <tr><td>App Android</td><td>Kotlin, Jetpack Compose, arquitectura MVVM, Hilt, Retrofit + OkHttp, DataStore</td></tr>
+    <tr><td>Backend (API REST propia)</td><td>Node.js + Express, JWT + bcrypt, documentada con Swagger (OpenAPI)</td></tr>
+    <tr><td>Base de datos</td><td>PostgreSQL 16 con migraciones y datos de demostración</td></tr>
+    <tr><td>Mapa y ruta</td><td>Google Maps / OpenStreetMap; ruta óptima con Routes API, OSRM o cálculo en el teléfono sin internet</td></tr>
+  </table>
+  <p>Este informe contiene lo solicitado por el docente: el prototipo a mano, el prototipo con software,
+  el enlace al código fuente en un repositorio público de GitHub y el manual de usuario.</p>
+</section>
+
+<!-- ============ 1. PROTOTIPO A MANO ============ -->
+<section class="pagina">
+  <h1>1. Prototipo a mano</h1>
+  <p>Primer boceto de las pantallas de Waya, dibujado a lápiz por el equipo antes de programar. Muestra qué
+  contiene cada pantalla y, con flechas, cómo se pasa de una a otra. Las pantallas son: Inicio, Lista de
+  lugares, Ficha del lugar, Mapa, Mis itinerarios, Detalle del itinerario, Iniciar sesión y Perfil.</p>
+  <div class="foto-mano">[ Foto de la hoja 1 del prototipo a mano ]
+    <img src="../prototipo/mano/hoja1.jpg" onerror="this.remove()"></div>
+  <div class="cap">Figura 1. Prototipo a mano, hoja 1 (pantallas 1 a 6).</div>
+  <div class="foto-mano">[ Foto de la hoja 2 del prototipo a mano ]
+    <img src="../prototipo/mano/hoja2.jpg" onerror="this.remove()"></div>
+  <div class="cap">Figura 2. Prototipo a mano, hoja 2 (pantallas 7 y 8).</div>
+</section>
+
+<!-- ============ 2. PROTOTIPO CON SOFTWARE ============ -->
+<section class="pagina">
+  <h1>2. Prototipo con software</h1>
+  <p>Prototipo de baja fidelidad (wireframe) hecho en computadora a partir del boceto a mano. Muestra las 8
+  pantallas principales y el flujo de navegación: las flechas indican qué toca el usuario para pasar de una
+  pantalla a otra. La barra inferior (Inicio · Mapa · Itinerarios · Perfil) está en todas las pantallas.</p>
+  <img class="lamina" src="../prototipo/prototipo_software.png">
+  <div class="cap">Figura 3. Prototipo con software: las 8 pantallas y el flujo de navegación.</div>
+</section>
+
+<section class="pagina">
+  <h2>Pantallas del prototipo por separado</h2>
+  <div class="grid4">
+    <div class="shot"><img src="../prototipo/software/01_inicio.png"><div class="cap">1. Inicio</div></div>
+    <div class="shot"><img src="../prototipo/software/02_lugares.png"><div class="cap">2. Lista de lugares</div></div>
+    <div class="shot"><img src="../prototipo/software/03_detalle.png"><div class="cap">3. Ficha del lugar</div></div>
+    <div class="shot"><img src="../prototipo/software/04_mapa.png"><div class="cap">4. Mapa</div></div>
+    <div class="shot"><img src="../prototipo/software/05_itinerarios.png"><div class="cap">5. Mis itinerarios</div></div>
+    <div class="shot"><img src="../prototipo/software/06_itinerario_detalle.png"><div class="cap">6. Detalle del itinerario</div></div>
+    <div class="shot"><img src="../prototipo/software/07_login.png"><div class="cap">7. Iniciar sesión</div></div>
+    <div class="shot"><img src="../prototipo/software/08_perfil.png"><div class="cap">8. Perfil</div></div>
+  </div>
+  <div class="cap">Figura 4. Pantallas del prototipo con software.</div>
+  <div class="evitar"><h2>Del prototipo a la app terminada</h2>
+  <div class="grid3">
+    <div class="shot"><img src="../manual/01_inicio.jpg"><div class="cap">Inicio (app real)</div></div>
+    <div class="shot"><img src="../manual/02_lista.jpg"><div class="cap">Lista de lugares (app real)</div></div>
+    <div class="shot"><img src="../manual/03_detalle.jpg"><div class="cap">Ficha del lugar (app real)</div></div>
+  </div>
+  <div class="cap">Figura 5. Las mismas pantallas ya programadas en Kotlin con Jetpack Compose.</div></div>
+</section>
+
+<!-- ============ 3. CÓDIGO FUENTE ============ -->
+<section class="pagina">
+  <h1>3. Código fuente (GitHub, repositorio público)</h1>
+  <div class="repo">
+    <img src="qr_repo.png">
+    <div>
+      <div>Repositorio público del proyecto:</div>
+      <div class="url">https://github.com/vdbghrs/PROYECTO_D.P._II_JAIME</div>
+      <div style="font-size:9.5pt;color:#4b5568;margin-top:4px">Escanee el código QR para abrirlo desde el celular.
+      Historial de desarrollo paso a paso desde el 28/11/2026 (más de 70 commits), registrado también en
+      <code>docs/BITACORA.md</code>.</div>
+    </div>
+  </div>
+
+  <h2>Organización del repositorio</h2>
+  <table>
+    <tr><th style="width:22%">Carpeta</th><th>Contenido</th></tr>
+    <tr><td><code>app/</code></td><td>Aplicación Android (Kotlin, Jetpack Compose, MVVM, Hilt). Paquete <code>com.waya.app</code>, organizado en
+      <code>data/</code> (modelos, API Retrofit, DataStore, repositorios), <code>di/</code> (módulos Hilt) y
+      <code>ui/</code> (una carpeta por pantalla con su Screen, ViewModel y UiState).</td></tr>
+    <tr><td><code>backend/</code></td><td>API REST propia en Node.js + Express: rutas, middlewares de sesión (JWT) y de rol, controladores,
+      pruebas y documentación Swagger en <code>/api-docs</code>.</td></tr>
+    <tr><td><code>db/</code></td><td>Base de datos PostgreSQL: migraciones versionadas (<code>migrations/</code>) y datos de demostración (<code>seeds/</code>).</td></tr>
+    <tr><td><code>docs/</code></td><td>Arquitectura, bitácora de cambios, manual de usuario, prototipos, guía de exposición e informe.</td></tr>
+    <tr><td><code>README.md</code></td><td>Pasos para descargar, instalar y ejecutar el proyecto.</td></tr>
+  </table>
+
+  <h2>Cómo descargar y ejecutar</h2>
+  <ol>
+    <li>Clonar el repositorio: <code>git clone https://github.com/vdbghrs/PROYECTO_D.P._II_JAIME.git</code></li>
+    <li>Crear la base de datos PostgreSQL <code>explorepuno</code> y ejecutar en orden los archivos de <code>db/migrations/</code> y luego los de <code>db/seeds/</code>.</li>
+    <li>En <code>backend/</code>: copiar <code>.env.example</code> a <code>.env</code>, ejecutar <code>npm install</code> y <code>npm start</code> (puerto 3000).</li>
+    <li>Abrir la carpeta <code>app/</code> en Android Studio y encender el emulador.</li>
+    <li>Ejecutar <code>adb reverse tcp:3000 tcp:3000</code> para que la app llegue al backend.</li>
+    <li>Presionar ▶ Run. En Inicio debe aparecer "15 lugares para descubrir".</li>
+  </ol>
+
+  <h2>Integrantes y aportes</h2>
+  <table>
+    <tr><th style="width:34%">Integrante</th><th>Aporte principal</th></tr>
+    <tr><td>Machaca Quispe, Elfer Jaime</td><td>Arquitectura MVVM, navegación, sesión (DataStore + token), backend, base de datos e integración</td></tr>
+    <tr><td>Cutipa Nina, Vanesa May</td><td>Pantallas: fondo del Inicio, lugares (Lampa y Pucará) y diseño de botones</td></tr>
+    <tr><td>Pandia, Marconi Melvin</td><td>Datos de lugares (Mirador Kuntur Wasi)</td></tr>
+  </table>
+</section>
+
+<!-- ============ 4. MANUAL DE USUARIO ============ -->
+<section class="pagina">
+  <h1>4. Manual de usuario</h1>
+  <p>Waya ayuda a descubrir lugares turísticos de Puno, guardar favoritos, armar itinerarios por día y opinar
+  sobre los lugares visitados. Los datos de los lugares son de referencia: se recomienda confirmar precios y
+  horarios en el lugar.</p>
+
+  <h2>4.1 Pantallas principales</h2>
+  <table>
+    <tr><th style="width:18%">Pestaña</th><th>Para qué sirve</th><th style="width:16%">¿Necesita cuenta?</th></tr>
+    <tr><td>Inicio</td><td>Bienvenida, recomendados y acceso a la lista de lugares</td><td>No</td></tr>
+    <tr><td>Mapa</td><td>Ver los lugares en el mapa y la ubicación del usuario</td><td>No</td></tr>
+    <tr><td>Itinerarios</td><td>Planificar las visitas por día, en orden y con ruta óptima</td><td>Sí</td></tr>
+    <tr><td>Perfil</td><td>Iniciar sesión, crear cuenta, favoritos, cambiar contraseña y opciones según el rol</td><td>—</td></tr>
+  </table>
+  <div class="nota"><b>Cuentas de prueba</b> (contraseña <code>Demo1234</code>): turista <code>turista@waya.pe</code>,
+  responsable de negocio <code>negocio@waya.pe</code>, administrador <code>admin@waya.pe</code>.</div>
+
+  <h2>4.2 Inicio, búsqueda y ficha del lugar</h2>
+  <ul>
+    <li><b>Inicio</b> muestra cuántos lugares hay y la fila <b>Recomendados para ti</b>: sin cuenta, los mejor valorados; con favoritos, lugares de las mismas categorías.</li>
+    <li><b>Explorar lugares</b> abre la lista. Se busca por nombre, categoría o distrito y se filtra con los botones <b>Atractivo</b>, <b>Negocio</b> y las categorías. <b>Limpiar filtros</b> los quita.</li>
+    <li>Al tocar un lugar se abre su <b>ficha</b>: descripción, recomendaciones o datos de contacto, distancia al usuario, ♥ para favoritos y <b>Agregar a itinerario</b>.</li>
+  </ul>
+  <div class="grid3">
+    <div class="shot"><img src="../manual/01_inicio.jpg"><div class="cap">Inicio y recomendados</div></div>
+    <div class="shot"><img src="../manual/02_lista.jpg"><div class="cap">Buscar y filtrar</div></div>
+    <div class="shot"><img src="../manual/03_detalle.jpg"><div class="cap">Ficha del lugar</div></div>
+  </div>
+</section>
+
+<section class="pagina">
+  <h2>4.3 Reseñas</h2>
+  <ul>
+    <li>Se ve el <b>promedio</b> de los usuarios y cuántas reseñas hay.</li>
+    <li>Para opinar (con cuenta): elegir de 1 a 5 estrellas, escribir un comentario (3 a 500 caracteres) y tocar <b>Publicar reseña</b>.</li>
+    <li>Hay una sola reseña por usuario y lugar: si se vuelve a opinar, se actualiza. <b>Eliminar mi reseña</b> la borra.</li>
+  </ul>
+
+  <h2>4.4 Crear cuenta, iniciar sesión, perfil y favoritos</h2>
+  <ol>
+    <li>Ir a <b>Perfil</b>. Para una cuenta nueva tocar <b>Crear cuenta</b> y llenar nombre, correo y contraseña (mínimo 6 caracteres).</li>
+    <li>Con cuenta: escribir correo y contraseña y tocar <b>Entrar</b>. La sesión se recuerda al cerrar la app.</li>
+    <li>Si los datos están mal aparece <b>"Correo o contraseña incorrectos"</b>.</li>
+    <li>En Perfil se ven los datos del usuario y <b>Mis favoritos</b>; <b>Cerrar sesión</b> sale de la cuenta.</li>
+  </ol>
+  <div class="grid3">
+    <div class="shot"><img src="../manual/04_resenas.jpg"><div class="cap">Reseñas</div></div>
+    <div class="shot"><img src="../manual/05_login.jpg"><div class="cap">Iniciar sesión</div></div>
+    <div class="shot"><img src="../manual/07_perfil_favoritos.jpg"><div class="cap">Perfil y favoritos</div></div>
+  </div>
+</section>
+
+<section class="pagina">
+  <h2>4.5 Itinerarios y ruta óptima</h2>
+  <ol>
+    <li>En <b>Itinerarios</b> tocar <b>Nuevo itinerario</b>, escribir un título y, si se desea, la fecha (<code>AAAA-MM-DD</code>), y tocar <b>Guardar</b>.</li>
+    <li>Desde la ficha de un lugar, tocar <b>Agregar a itinerario</b> y elegir el itinerario.</li>
+    <li>Dentro del itinerario, usar <b>▲ ▼</b> para cambiar el orden, 🗑 para quitar un lugar y ✏️ para editar título o fecha.</li>
+    <li>Con 2 lugares o más, <b>Ruta óptima en el mapa</b> dibuja el mejor recorrido (verde = salida, rojo = llegada) con distancia y tiempo. <b>Usar este orden</b> guarda el orden propuesto.</li>
+    <li>Sin internet, la ruta se calcula en el teléfono y se dibuja con línea punteada.</li>
+  </ol>
+  <div class="grid3">
+    <div class="shot"><img src="../manual/09_mis_itinerarios.jpg"><div class="cap">Mis itinerarios</div></div>
+    <div class="shot"><img src="../manual/10_itinerario_orden.jpg"><div class="cap">Ordenar lugares</div></div>
+    <div class="shot"><img src="../manual/20_ruta_optima.jpg"><div class="cap">Ruta óptima</div></div>
+  </div>
+</section>
+
+<section class="pagina">
+  <h2>4.6 Mapa y ubicación</h2>
+  <ul>
+    <li>Cada lugar es un marcador; al tocarlo se ve su nombre y se puede abrir su ficha.</li>
+    <li><b>Mostrar mi ubicación</b>: Waya explica para qué la usa y Android pide el permiso.</li>
+    <li>Si se permite, aparece el punto del usuario y el botón para centrar el mapa. Si se niega, el mapa sigue funcionando. Waya no guarda ni envía la ubicación.</li>
+  </ul>
+  <div class="grid3">
+    <div class="shot"><img src="../manual/19_mapa_openstreetmap.jpg"><div class="cap">Mapa de lugares</div></div>
+    <div class="shot"><img src="../manual/11_permiso_ubicacion.jpg"><div class="cap">Permiso de ubicación</div></div>
+    <div class="shot"><img src="../manual/15_distancia.jpg"><div class="cap">Distancia al lugar</div></div>
+  </div>
+
+  <h2>4.7 Cambiar contraseña</h2>
+  <p>En <b>Perfil → Cambiar contraseña</b> escribir la contraseña actual y dos veces la nueva (mínimo 6 caracteres).
+  Si se olvidó, el administrador asigna una contraseña temporal que luego se cambia aquí.</p>
+</section>
+
+<section class="pagina">
+  <h2>4.8 Responsable de negocio</h2>
+  <p>Con la cuenta <code>negocio@waya.pe</code>, en <b>Perfil</b> aparece <b>Mis negocios</b>. En la ficha de su negocio
+  aparece <b>Editar datos del lugar</b> para cambiar descripción, dirección, horario y teléfono. En los lugares que no
+  son suyos el botón no aparece, y el servidor también rechaza el cambio.</p>
+
+  <h2>4.9 Administrador</h2>
+  <p>Con la cuenta <code>admin@waya.pe</code>: <b>Perfil → Administrar usuarios</b> para cambiar roles o asignar una
+  contraseña temporal; editar cualquier lugar; y en las reseñas, <b>Ocultar reseña</b> o <b>Volver a publicar</b>.</p>
+  <div class="grid3">
+    <div class="shot"><img src="../manual/14_editar_negocio.jpg"><div class="cap">Editar negocio</div></div>
+    <div class="shot"><img src="../manual/16_admin_usuarios.jpg"><div class="cap">Administrar usuarios</div></div>
+    <div class="shot"><img src="../manual/17_moderar_resena.jpg"><div class="cap">Moderar reseñas</div></div>
+  </div>
+
+  <h2>4.10 Problemas frecuentes</h2>
+  <table class="evitar">
+    <tr><th style="width:38%">Problema</th><th>Solución</th></tr>
+    <tr><td>"Sin conexión con el servidor. Intenta de nuevo"</td><td>Encender el backend (<code>npm start</code>), ejecutar <code>adb reverse tcp:3000 tcp:3000</code> y tocar <b>Reintentar</b>.</td></tr>
+    <tr><td>"Tu sesión venció"</td><td>Volver a iniciar sesión en Perfil (la sesión dura 7 días).</td></tr>
+    <tr><td>El mapa no carga las calles</td><td>Sin internet solo se ven las zonas ya visitadas; abrir el mapa una vez con internet.</td></tr>
+    <tr><td>"Ese lugar ya está en el itinerario"</td><td>Cada lugar puede estar una sola vez por itinerario.</td></tr>
+  </table>
+</section>
+
+</body>
+</html>
