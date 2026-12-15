@@ -40,7 +40,7 @@ class MapaViewModel @Inject constructor(
                 if (lugares.isEmpty()) MapaUiState.Vacio
                 else MapaUiState.Exito(lugares)
             } catch (e: Exception) {
-                MapaUiState.Error("No se pudieron cargar los lugares")
+                MapaUiState.Error("Sin conexión con el servidor. Intenta de nuevo")
             }
         }
     }

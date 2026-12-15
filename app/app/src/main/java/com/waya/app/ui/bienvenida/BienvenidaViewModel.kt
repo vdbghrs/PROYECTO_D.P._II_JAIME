@@ -45,7 +45,7 @@ class BienvenidaViewModel @Inject constructor(
                 if (lugares.isEmpty()) BienvenidaUiState.Vacio
                 else BienvenidaUiState.Exito(lugares.size)
             } catch (e: Exception) {
-                BienvenidaUiState.Error("No se pudieron cargar los lugares")
+                BienvenidaUiState.Error("Sin conexión con el servidor. Intenta de nuevo")
             }
             cargarRecomendaciones()
         }

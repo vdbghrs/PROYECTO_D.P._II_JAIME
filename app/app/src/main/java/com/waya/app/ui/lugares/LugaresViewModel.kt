@@ -51,7 +51,7 @@ class LugaresViewModel @Inject constructor(
                 if (todosLosLugares.isEmpty()) LugaresUiState.Vacio
                 else crearExito()
             } catch (e: Exception) {
-                LugaresUiState.Error("No se pudieron cargar los lugares")
+                LugaresUiState.Error("Sin conexión con el servidor. Intenta de nuevo")
             }
         }
     }

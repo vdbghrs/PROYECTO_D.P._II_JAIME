@@ -221,7 +221,7 @@ Con la cuenta de **administrador** (`admin@waya.pe`):
 
 | Problema | Solución |
 |---|---|
-| "No se pudieron cargar los lugares" | El servidor está apagado o no hay conexión. Enciende el backend (`npm start`), ejecuta `adb reverse tcp:3000 tcp:3000` y toca **Reintentar**. |
+| "Sin conexión con el servidor. Intenta de nuevo" | El servidor está apagado o no hay conexión. Enciende el backend (`npm start`), ejecuta `adb reverse tcp:3000 tcp:3000` y toca **Reintentar**. |
 | "Tu sesión venció" | Vuelve a iniciar sesión en Perfil (la sesión dura 7 días). |
 | El mapa no carga las calles | Sin internet solo se ven las zonas ya visitadas. Abre el mapa una vez con internet antes de usarlo sin red. |
 | "Ese lugar ya está en el itinerario" | Cada lugar puede estar una sola vez por itinerario. |

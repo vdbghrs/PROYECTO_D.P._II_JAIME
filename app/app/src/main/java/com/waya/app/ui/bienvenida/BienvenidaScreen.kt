@@ -147,7 +147,7 @@ fun BienvenidaExitoPreview() {
 fun BienvenidaErrorPreview() {
     WayaTheme {
         BienvenidaContenido(
-            estado = BienvenidaUiState.Error("No se pudieron cargar los lugares"),
+            estado = BienvenidaUiState.Error("Sin conexión con el servidor. Intenta de nuevo"),
             onReintentar = {},
             onExplorar = {}
         )

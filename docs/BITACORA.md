@@ -141,3 +141,11 @@ paso por paso.
 - Revisar los aportes de cada integrante (sección 13 del informe).
 - Key de Google Maps (opcional: sin ella la app usa OpenStreetMap y OSRM).
 - Practicar con `docs/GUIA_EXPOSICION.md`.
+
+---
+
+## Sesión 7: 15/12/2026 (día de la exposición, práctica de cambios en vivo)
+
+| Hora | Qué se hizo | Archivos | Commit |
+|---|---|---|---|
+| 00:01 | **Mensaje de error más claro (RF-15, estado Error):** "No se pudieron cargar los lugares" → "Sin conexión con el servidor. Intenta de nuevo". El mismo texto estaba en **3 ViewModels** (Inicio, Lista y Mapa), porque cada pantalla tiene su propio estado; se encontró con Ctrl + Shift + F. **Probado en el emulador:** sin servidor sale el mensaje nuevo con "Reintentar"; al volver a conectar, Reintentar carga los 15 lugares (Error → Cargando → Éxito). 25 pruebas unitarias correctas. | `ui/bienvenida/BienvenidaViewModel.kt`, `BienvenidaScreen.kt` (vista previa), `ui/lugares/LugaresViewModel.kt`, `ui/mapa/MapaViewModel.kt`, `docs/MANUAL_DE_USUARIO.md` | (este commit) |
