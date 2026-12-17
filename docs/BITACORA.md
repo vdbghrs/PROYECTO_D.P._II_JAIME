@@ -164,3 +164,12 @@ paso por paso.
 - El backend tiene que estar encendido (`npm start` en `backend/`).
 - Si el emulador se queda en negro o se cuelga, ábrelo con gráficos por software (Device Manager → Edit → Graphics: Software).
 - Render gratis: el servidor se duerme tras 15 min sin uso; la primera petición tarda ~1 min. La base gratis de Render vence a los 30 días (renovarla o pasar a Neon).
+
+
+---
+
+## Sesión 9: 17/12/2026
+
+| Hora | Qué se hizo | Archivos | Commit |
+|---|---|---|---|
+| 05:37 | **Waya se puede usar desde el navegador.** La APK release se subió a **Appetize.io** (emulador Android en la web): https://appetize.io/app/b_ftdxddg3t7sqhegtrvwhnbfo3y. En https://waya-app-grupo07.netlify.app se agregó el botón "Probar Waya en el navegador" junto al de descarga. **Probado:** en Chrome abre un Pixel 7 con Waya, que carga los lugares desde Render. Plan gratis de Appetize: 30 minutos de uso al mes; para meter el celular dentro de la página (embed) hace falta un plan de pago. | Página de Netlify (fuera del repo) | — |
