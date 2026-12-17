@@ -45,6 +45,17 @@ android {
     }
 }
 
+// Cada vez que se compila (por ejemplo, con Run en Android Studio) se ejecuta
+// "adb reverse tcp:3000 tcp:3000". Android Studio reinicia adb o el emulador y eso
+// borra la redirección; sin ella la app dice "sin conexión con el servidor".
+// Si no hay ningún dispositivo conectado, el error se ignora y la compilación sigue.
+val adbReverse = tasks.register<Exec>("adbReverse") {
+    executable = androidComponents.sdkComponents.adb.get().asFile.absolutePath
+    args("reverse", "tcp:3000", "tcp:3000")
+    isIgnoreExitValue = true
+}
+tasks.named("preBuild") { dependsOn(adbReverse) }
+
 // La key real va en local.properties (MAPS_API_KEY=...), que no se sube a GitHub.
 // Si alguien no la tiene, se usa la de local.defaults.properties y la app compila igual
 // (el mapa sale en gris hasta que pongan su key).

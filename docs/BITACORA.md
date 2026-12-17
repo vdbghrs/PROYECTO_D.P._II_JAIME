@@ -150,3 +150,15 @@ paso por paso.
 |---|---|---|---|
 | 00:01 | **Mensaje de error más claro (RF-15, estado Error):** "No se pudieron cargar los lugares" → "Sin conexión con el servidor. Intenta de nuevo". El mismo texto estaba en **3 ViewModels** (Inicio, Lista y Mapa), porque cada pantalla tiene su propio estado; se encontró con Ctrl + Shift + F. **Probado en el emulador:** sin servidor sale el mensaje nuevo con "Reintentar"; al volver a conectar, Reintentar carga los 15 lugares (Error → Cargando → Éxito). 25 pruebas unitarias correctas. | `ui/bienvenida/BienvenidaViewModel.kt`, `BienvenidaScreen.kt` (vista previa), `ui/lugares/LugaresViewModel.kt`, `ui/mapa/MapaViewModel.kt`, `docs/MANUAL_DE_USUARIO.md` | `ce82572` |
 | 00:06 | **Informe de entrega (lo que pidió el ingeniero por WhatsApp):** PDF nuevo y corto, solo con los 4 puntos: 1) prototipo a mano (con los recuadros para las fotos), 2) prototipo con software, 3) enlace al código fuente en GitHub con código QR, carpetas y pasos para ejecutarlo, 4) manual de usuario con capturas. Se hace desde un HTML y se convierte a PDF con Edge. El informe largo de 24 páginas se queda igual. | `docs/informe/entrega.html`, `docs/informe/Waya_Informe_Entrega_Grupo07.pdf`, `docs/informe/qr_repo.png` | `eaac3cd` |
+
+---
+
+## Sesión 8: 16/12/2026
+
+| Hora | Qué se hizo | Archivos | Commit |
+|---|---|---|---|
+| 22:22 | **Ya no hace falta escribir `adb reverse` a mano:** al darle Run en Android Studio, la app decía "Sin conexión con el servidor". Android Studio reinicia adb o el emulador, y eso borra la redirección `localhost:3000` → computadora. Ahora una tarea de Gradle (`adbReverse`, que corre antes de `preBuild`) ejecuta `adb reverse tcp:3000 tcp:3000` en cada compilación; si no hay dispositivo, el error se ignora. **Probado:** se borró la redirección y, al compilar, volvió sola, también cuando Gradle reutiliza la caché. | `app/app/build.gradle.kts` | (este commit) |
+
+**Pendiente:**
+- El backend tiene que estar encendido (`npm start` en `backend/`).
+- Si el emulador se queda en negro o se cuelga, ábrelo con gráficos por software (Device Manager → Edit → Graphics: Software).
