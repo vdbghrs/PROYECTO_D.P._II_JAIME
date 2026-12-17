@@ -33,7 +33,7 @@ android {
         // publicado en Render, así funciona en cualquier celular sin la laptop.
         // La versión "debug" (Run en Android Studio) sigue usando localhost:3000.
         release {
-            buildConfigField("String", "API_URL", "\"https://waya-api.onrender.com/api/\"")
+            buildConfigField("String", "API_URL", "\"https://waya-api-emi6.onrender.com/api/\"")
             // Firmado con la clave de depuración: basta para instalarlo a mano (no para Play Store)
             signingConfig = signingConfigs.getByName("debug")
             optimization {
