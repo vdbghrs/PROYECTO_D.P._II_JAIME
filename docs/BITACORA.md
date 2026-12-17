@@ -157,7 +157,7 @@ paso por paso.
 
 | Hora | Qué se hizo | Archivos | Commit |
 |---|---|---|---|
-| 22:22 | **Ya no hace falta escribir `adb reverse` a mano:** al darle Run en Android Studio, la app decía "Sin conexión con el servidor". Android Studio reinicia adb o el emulador, y eso borra la redirección `localhost:3000` → computadora. Ahora una tarea de Gradle (`adbReverse`, que corre antes de `preBuild`) ejecuta `adb reverse tcp:3000 tcp:3000` en cada compilación; si no hay dispositivo, el error se ignora. **Probado:** se borró la redirección y, al compilar, volvió sola, también cuando Gradle reutiliza la caché. | `app/app/build.gradle.kts` | (este commit) |
+| 22:22 | **Ya no hace falta escribir `adb reverse` a mano:** al darle Run en Android Studio, la app decía "Sin conexión con el servidor". Android Studio reinicia adb o el emulador, y eso borra la redirección `localhost:3000` → computadora. Ahora una tarea de Gradle (`adbReverse`, que corre antes de `preBuild`) ejecuta `adb reverse tcp:3000 tcp:3000` en cada compilación; si no hay dispositivo, el error se ignora. **Probado:** se borró la redirección y, al compilar, volvió sola, también cuando Gradle reutiliza la caché. | `app/app/build.gradle.kts` | `cc70367` |
 
 **Pendiente:**
 - El backend tiene que estar encendido (`npm start` en `backend/`).
