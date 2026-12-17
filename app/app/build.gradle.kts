@@ -29,7 +29,13 @@ android {
     }
 
     buildTypes {
+        // La versión "release" (el APK que se descarga desde internet) usa el backend
+        // publicado en Render, así funciona en cualquier celular sin la laptop.
+        // La versión "debug" (Run en Android Studio) sigue usando localhost:3000.
         release {
+            buildConfigField("String", "API_URL", "\"https://waya-api.onrender.com/api/\"")
+            // Firmado con la clave de depuración: basta para instalarlo a mano (no para Play Store)
+            signingConfig = signingConfigs.getByName("debug")
             optimization {
                 enable = false
             }

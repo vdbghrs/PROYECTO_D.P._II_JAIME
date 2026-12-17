@@ -7,7 +7,8 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
-    "test": "node --test pruebas/"
+    "test": "node --test pruebas/",
+    "iniciar-bd": "node scripts/iniciar-bd.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

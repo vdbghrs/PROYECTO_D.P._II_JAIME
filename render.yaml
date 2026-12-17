@@ -1,0 +1,26 @@
+# Blueprint de Render: crea en internet el backend de Waya y su base PostgreSQL.
+# En Render: New > Blueprint > elegir este repositorio > Apply.
+# La primera vez, scripts/iniciar-bd.js crea las tablas y carga los datos de demostración.
+services:
+  - type: web
+    name: waya-api
+    runtime: node
+    plan: free
+    buildCommand: cd backend && npm ci
+    startCommand: cd backend && node scripts/iniciar-bd.js && node src/server.js
+    healthCheckPath: /api/lugares
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: waya-db
+          property: connectionString
+
+databases:
+  - name: waya-db
+    plan: free
+    databaseName: explorepuno
+    user: explorepuno
